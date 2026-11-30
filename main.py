@@ -88,20 +88,30 @@ def register():
 
 def search():
     print("\n--- CONSULTA POR ESTACIÓN / ZONA ---")
-    
+
     # Reutilizamos el selector de estaciones para evitar errores al escribir
     zone = get_valid_zone()
     print(f"\n🔍 Buscando histórico de '{zone}'...")
-    
+
     mock = download(path_file)
-    resultados = [reg for reg in mock if reg["zona"].lower() == zone.lower()]
-    
-    if resultados:
+    # 1. Creamos una caja (lista) vacía donde iremos guardando los que coincidan
+    filtered_records = []
+
+    # 2. Sacamos uno por uno cada diccionario (registro) de la lista total del JSON
+    for record in all_records:
+
+        # 3. Comprobamos si la zona del registro (en minúsculas) es igual a la elegida (en minúsculas)
+        if record["zona"].lower() == selected_zone.lower():
+
+            # 4. Si coinciden, metemos ese diccionario completo dentro de nuestra lista de resultados
+            filtered_records.append(record)
+
+    if filtered_records:
         print(f"📂 Se encontraron {len(resultados)} registros para {zone}:\n")
         for r in resultados:
             print(f"📅 {r['fecha']} | 🌡️ {r['temperatura']}ºC | 💧 {r['humedad']}% | 💨 {r['viento']} km/h | 🌧️ {r['lluvia']} mm")
     else:
-        print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
+        print(f"ℹ️ No hay registros guardados todavía para '{zone}'."
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
@@ -136,3 +146,6 @@ def start_app():
 if __name__ == "__main__":
     # Arrancamos la aplicación llamando al menú principal
     start_app()
+
+
+
