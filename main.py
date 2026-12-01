@@ -11,6 +11,7 @@ from validations import (
 )
 # Importamos la clase date del módulo nativo datetime para obtener la fecha actual
 from datetime import date
+from alerts import evaluate_alerts
 
 path_file = "data/mock_real.json"
 
@@ -55,6 +56,7 @@ def register():
     wind = get_valid_wind()
     rain = get_valid_rain()
     
+    
 
     # Mostramos un resumen de los datos introducidos antes de guardarlos
     print(f"\n📋 Informe: {date_app} | {zone} | {temperature}ºC | {humidity}% | {wind} km/h | {rain} mm")
@@ -82,7 +84,13 @@ def register():
         # Si es un registro nuevo.
         print(f"✅ ¡Nuevo registro guardado! Total: {len(mock)} registros guardados.")
 
-    input("\nPulsa Enter para volver al menú...")   
+    active_alerts = evaluate_alerts(new_register)
+    if active_alerts:
+        print("\n🚨 --- ALERTAS METEOROLÓGICAS ACTIVADAS ---")
+        for alert in active_alerts:
+            print(alert)
+
+    input("\nPulsa Enter para volver al menú...")
     return True
 
 
@@ -111,7 +119,7 @@ def search():
         for r in resultados:
             print(f"📅 {r['fecha']} | 🌡️ {r['temperatura']}ºC | 💧 {r['humedad']}% | 💨 {r['viento']} km/h | 🌧️ {r['lluvia']} mm")
     else:
-        print(f"ℹ️ No hay registros guardados todavía para '{zone}'."
+        print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():

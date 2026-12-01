@@ -150,5 +150,45 @@
         "humedad": 85.0,
         "viento": 33.0,
         "lluvia": 22.0
+    },
+    {
+        "fecha": "2026-12-01",
+        "zona": "Aranjuez",
+        "temperatura": 39.0,
+        "humedad": 100.0,
+        "viento": 45.0,
+        "lluvia": 76.0
+    },
+    {
+        "fecha": "2026-12-01",
+        "zona": "Navacerrada",
+        "temperatura": -4.0,
+        "humedad": 91.0,
+        "viento": 45.0,
+        "lluvia": 34.0
+    },
+    {
+        "fecha": "2026-12-01",
+        "zona": "Colmenar Viejo",
+        "temperatura": -4.0,
+        "humedad": 91.0,
+        "viento": 76.0,
+        "lluvia": 50.0
+    },
+    {
+        "fecha": "2026-12-01",
+        "zona": "Madrid Barajas",
+        "temperatura": 24.0,
+        "humedad": 80.0,
+        "viento": 30.0,
+        "lluvia": 45.0
+    },
+    {
+        "fecha": "2026-12-01",
+        "zona": "Getafe",
+        "temperatura": 20.0,
+        "humedad": 80.0,
+        "viento": 100.0,
+        "lluvia": 150.0
     }
 ]
