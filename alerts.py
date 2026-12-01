@@ -8,12 +8,15 @@ def evaluate_alerts(record: dict) -> list[str]:
     temp = record.get("temperatura", 0.0)
     wind = record.get("viento", 0.0)
     rain = record.get("lluvia", 0.0)
+    humidity = record.get("humedad", 0.0)
 
     # 1. Alerta por calor extremo
     if temp >= 40.0:
         alerts.append("🔴 ALERTA ROJA POR CALOR EXTREMO (>= 40°C)")
     elif temp >= 35.0:
-        alerts.append("🟠 ALERTA NARANJA POR CALOR (>= 35°C)")
+        alerts.append("🟠 ALERTA NARANJA POR CALOR (>= 35°C)")    
+    elif temp <= 0.0:
+        alerts.append("🔵 ALERTA AZUL POR FRÍO EXTREMO (<= 0°C)")   
 
     # 2. Alerta por viento fuerte
     if wind >= 70.0:
@@ -22,5 +25,11 @@ def evaluate_alerts(record: dict) -> list[str]:
     # 3. Alerta por lluvia intensa
     if rain >= 30.0:
         alerts.append("🌧️ ALERTA POR LLUVIA INTENSA (>= 30 mm)")
+
+    # Alerta por humedad extrema
+    if humidity >= 90.0:
+        alerts.append("💧 ALERTA POR HUMEDAD EXTREMA (>= 90%)")
+    elif humidity <= 20.0:
+        alerts.append("💧 ALERTA POR HUMEDAD BAJA (<= 20%)")
 
     return alerts
