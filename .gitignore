@@ -1,5 +1,9 @@
 .env
 /venv
+env/
 test.py
 __pycache__/
 *.pyc
+.pytest_cache/
+logs/
+*.log

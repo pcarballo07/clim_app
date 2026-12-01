@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 
 # Constante de tipo diccionario que relaciona el nombre de cada estación con su código oficial AEMET
@@ -144,4 +144,33 @@ def get_valid_rain() -> float:
             # Aviso claro para volver a pedir el dato
             print("❌ Error: Please enter a valid number (e.g., 0.0).")
 
+def is_valid_date(date_str: str) -> bool:
+    """Comprueba que el texto tenga formato AAAA-MM-DD y sea una fecha real."""
+    # Comprobamos que tenga exactamente 10 caracteres (ej. 2026-12-01)
+    if len(date_str) != 10:
+        return False
+    try:
+        # Intentamos convertir el texto a objeto fecha; si falla (ej. 2026-02-30), lanza ValueError
+        datetime.strptime(date_str, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+
+def get_valid_date() -> str:
+    """Pide una fecha AAAA-MM-DD o usa la fecha actual si el usuario pulsa Enter."""
+    today_str = date.today().strftime("%Y-%m-%d")
+
+    while True:
+        user_input = input(f"Enter date (YYYY-MM-DD) or press Enter for today [{today_str}]: ").strip()
+
+        # Si pulsa Enter sin escribir nada, devolvemos la fecha de hoy automáticamente
+        if user_input == "":
+            return today_str
+
+        # Si escribió algo, verificamos con nuestra función is_valid_date
+        if is_valid_date(user_input):
+            return user_input
+
+        print("❌ Error: Invalid date. Use YYYY-MM-DD format (e.g., 2026-12-01).")
 

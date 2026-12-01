@@ -3,6 +3,7 @@ from store import download, save_data
 # Importamos las funciones de validación y comprobación de duplicados desde validations.py
 from validations import (
     is_duplicate,
+    get_valid_date,
     get_valid_zone,
     get_valid_temperature,
     get_valid_humidity,
@@ -25,9 +26,10 @@ def register():
     # Mostramos cuántos registros existen antes de añadir el nuevo
     print(f"📊 Estado antes del registro: Hay {len(mock)} registros guardados.")
 
-    # Obtenemos la fecha de hoy en formato AAAA-MM-DD
-    date_app = date.today().strftime("%Y-%m-%d")
+   # Pedimos la fecha o tomamos la de hoy si pulsa Enter
+    date_app = get_valid_date()
     print(f"📅 Captura de datos para la fecha: {date_app}")
+
 
     # Mostramos el menú de estaciones de Madrid y obtenemos la elegida
     zone = get_valid_zone()
