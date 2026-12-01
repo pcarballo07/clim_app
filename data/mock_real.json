@@ -142,5 +142,13 @@
         "humedad": 20.0,
         "viento": 30.0,
         "lluvia": 40.0
+    },
+    {
+        "fecha": "2026-11-30",
+        "zona": "Alcalá de Henares",
+        "temperatura": 10.0,
+        "humedad": 85.0,
+        "viento": 33.0,
+        "lluvia": 22.0
     }
 ]
