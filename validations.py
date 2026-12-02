@@ -1,4 +1,5 @@
 from datetime import datetime, date
+from logger import logger
 
 
 # Constante de tipo diccionario que relaciona el nombre de cada estación con su código oficial AEMET
@@ -52,11 +53,14 @@ def get_valid_zone() -> str:
             if 1 <= choice <= len(zone_names):
                 # Restamos 1 porque las listas en Python empiezan en 0, y devolvemos el nombre elegido
                 return zone_names[choice - 1]
-            
+            # Registramos en el archivo de log (nivel WARNING) que el número de estación está fuera de rango
+            logger.warning(f"Intento de estación fuera de rango: {choice}")
             # Si el número estaba fuera de rango (ej. 0 o 9), avisamos y el bucle vuelve a empezar
             print(f"❌ Error: Please choose a number between 1 and {len(zone_names)}.")
         # Si la conversión int() falló porque escribió letras o dejó vacío, capturamos el ValueError
         except ValueError:
+            # Registramos en el archivo de log (nivel WARNING) que el usuario escribió texto en lugar de un número
+            logger.warning("Entrada no numérica al seleccionar estación.")
             # Mostramos un mensaje claro sin que el programa se cierre y volvemos a pedir el dato
             print("❌ Error: You must enter a valid option number (e.g., 1).")
 
@@ -74,10 +78,14 @@ def get_valid_temperature() -> float:
             if -20.0 <= temp <= 50.0:
                 # Si es válida, salimos de la función entregando el valor
                 return temp
+            # Registramos en el archivo de log (nivel WARNING) que la temperatura está fuera del rango permitido
+            logger.warning(f"Temperatura inválida fuera de rango: {temp}°C")
             # Si está fuera de rango (ej. 80°C), mostramos el error y repetimos el bucle
             print("❌ Error: Temperature must be between -20.0°C and 50.0°C.")
         # Si el usuario escribió texto (ej. "calor"), atrapamos el fallo aquí
         except ValueError:
+            # Registramos en el archivo de log (nivel WARNING) que el usuario no escribió un número válido en temperatura
+            logger.warning("Entrada no numérica en temperatura.")
             # Avisamos del error de formato y damos otra oportunidad
             print("❌ Error: Please enter a valid number (e.g., 22.5).")
 
@@ -95,10 +103,14 @@ def get_valid_humidity() -> float:
             if 0.0 <= humidity <= 100.0:
                 # Devolvemos la humedad válida y terminamos la función
                 return humidity
+            # Registramos en el archivo de log (nivel WARNING) que la humedad está fuera del rango permitido (0-100%)
+            logger.warning(f"Humedad inválida fuera de rango: {humidity}%")
             # Si puso 110% o -5%, avisamos y volvemos a pedir
             print("❌ Error: Humidity must be between 0% and 100%.")
         # Capturamos el error si no introdujo un número
         except ValueError:
+            # Registramos en el archivo de log (nivel WARNING) que el usuario no escribió un número válido en humedad
+            logger.warning("Entrada no numérica en humedad.")
             # Mensaje de error claro para reintentar
             print("❌ Error: Please enter a valid number (e.g., 45).")
 
@@ -116,10 +128,14 @@ def get_valid_wind() -> float:
             if 0.0 <= wind <= 150.0:
                 # Entregamos el valor válido
                 return wind
+            # Registramos en el archivo de log (nivel WARNING) que la velocidad del viento supera el rango permitido
+            logger.warning(f"Viento inválido fuera de rango: {wind} km/h")
             # Aviso si el número está fuera de rango
             print("❌ Error: Wind speed must be between 0 and 150 km/h.")
         # Capturamos fallo si escribió letras
         except ValueError:
+            # Registramos en el archivo de log (nivel WARNING) que el usuario no escribió un número válido en viento
+            logger.warning("Entrada no numérica en viento.")
             # Aviso para que vuelva a intentarlo
             print("❌ Error: Please enter a valid number (e.g., 12.0).")
 
@@ -137,10 +153,14 @@ def get_valid_rain() -> float:
             if 0.0 <= rain <= 500.0:
                 # Devolvemos el valor validado
                 return rain
+            # Registramos en el archivo de log (nivel WARNING) que el volumen de lluvia está fuera del rango permitido
+            logger.warning(f"Lluvia inválida fuera de rango: {rain} mm")
             # Aviso si el número es negativo o mayor de 500
             print("❌ Error: Rainfall must be between 0 and 500 mm.")
         # Capturamos error si escribió letras o dejó el campo vacío
         except ValueError:
+            # Registramos en el archivo de log (nivel WARNING) que el usuario no escribió un número válido en lluvia
+            logger.warning("Entrada no numérica en lluvia.")
             # Aviso claro para volver a pedir el dato
             print("❌ Error: Please enter a valid number (e.g., 0.0).")
 
@@ -171,6 +191,7 @@ def get_valid_date() -> str:
         # Si escribió algo, verificamos con nuestra función is_valid_date
         if is_valid_date(user_input):
             return user_input
-
+        # Registramos en el archivo de log (nivel WARNING) que la fecha introducida no existe o tiene mal formato
+        logger.warning(f"Fecha inválida introducida por usuario: '{user_input}'")
         print("❌ Error: Invalid date. Use YYYY-MM-DD format (e.g., 2026-12-01).")
 

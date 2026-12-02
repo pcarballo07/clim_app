@@ -13,6 +13,9 @@ from validations import (
 # Importamos la clase date del módulo nativo datetime para obtener la fecha actual
 from datetime import date
 from alerts import evaluate_alerts
+# Importamos el logger centralizado para dejar trazabilidad de los registros guardados
+from logger import logger
+
 
 path_file = "data/mock_real.json"
 
@@ -77,7 +80,14 @@ def register():
     mock.append(new_register)
     # Volcamos la lista completa actualizada al archivo JSON
     save_data(mock, path_file)
-    
+    # Determinamos si la acción fue actualizar un registro existente o guardar uno nuevo
+    action = "actualizado" if is_update else "guardado"
+    # Registramos en el archivo de log (nivel INFO) los datos válidos que se acaban de guardar
+    logger.info(
+        f"Registro {action}: Fecha={date_app}, Zona={zone}, "
+        f"Temp={temperature}°C, Hum={humidity}%, Viento={wind} km/h, Lluvia={rain} mm"
+    )
+
     # Mostramos el mensaje exacto DESPUÉS de guardar en el archivo
     if is_update:
         # Si estábamos actualizando un registro existente.
@@ -125,6 +135,9 @@ def search():
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
+    # Registramos en el archivo de log (nivel INFO) que se ha iniciado la aplicación
+    logger.info("Aplicación climática iniciada.")
+
     # Este bucle mantiene el programa vivo hasta que el usuario elija Salir
     while True:
         # Imprimimos el marco visual y las opciones del menú
@@ -146,6 +159,8 @@ def start_app():
         # Si elige "3", despedimos al usuario y ejecutamos 'break' para romper el bucle y salir
         elif option == "3":
             print("👋 Cerrando aplicación. ¡Hasta pronto!")
+            # Registramos en el archivo de log (nivel INFO) que el usuario cerró la aplicación
+            logger.info("Aplicación climática cerrada por el usuario.")
             break
         # Si escribe cualquier otra cosa, mostramos aviso de error y el bucle repite el menú
         else:
