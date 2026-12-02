@@ -3,3 +3,6 @@
 test.py
 __pycache__/
 *.pyc
+/data
+clima_mock.json
+mock_real.json

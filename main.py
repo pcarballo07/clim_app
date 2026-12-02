@@ -106,20 +106,24 @@ def search():
     filtered_records = []
 
     # 2. Sacamos uno por uno cada diccionario (registro) de la lista total del JSON
-    for record in all_records:
+    for record in mock:
 
         # 3. Comprobamos si la zona del registro (en minúsculas) es igual a la elegida (en minúsculas)
-        if record["zona"].lower() == selected_zone.lower():
+        if record["zona"].lower() == zone.lower():
 
             # 4. Si coinciden, metemos ese diccionario completo dentro de nuestra lista de resultados
             filtered_records.append(record)
 
     if filtered_records:
-        print(f"📂 Se encontraron {len(resultados)} registros para {zone}:\n")
-        for r in resultados:
+        print(f"📂 Se encontraron {len(filtered_records)} registros para {zone}:\n")
+        for r in filtered_records:
             print(f"📅 {r['fecha']} | 🌡️ {r['temperatura']}ºC | 💧 {r['humedad']}% | 💨 {r['viento']} km/h | 🌧️ {r['lluvia']} mm")
     else:
         print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
+
+    input("\nPulsa Enter para volver al menú...")
+    return True
+
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
