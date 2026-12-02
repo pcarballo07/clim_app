@@ -1,84 +1,145 @@
-# 📋 Registro de Dailies - App Climática Ayuntamiento
+# 📋 Dailies - App Climática (Equipo 4)
 
-> **Reglas del equipo (máx. 15 min):**
-> - Cada persona responde brevemente a las 3 preguntas (*¿Qué hice? ¿Qué haré hoy? ¿Tengo bloqueos?*).
-> - **No se resuelven dudas técnicas aquí:** si hay un bloqueo, se anota en el *Parking Lot* y se habla al terminar con las personas implicadas.
-> - **Archivos del proyecto:** `main.py`, `validations.py`, `store.py`, `alerts.py`, `data/mock_real.json` y `tests/`.
-
----
-
-## 🟢 Sprint 0: Preparación y Arranque
-
-### 📅 Día 1 (Sprint 0) - 23/11/2026
-* **Scrum Master:** Nayibeth | **Product Owner:** Pablo
-* **Resumen de arranque:**
-  * **¿Qué hicimos hoy?** Analizar los requisitos del proyecto, definir roles del Sprint 1 y estructurar el tablero Trello con las listas Kanban, etiquetas y tareas de todos los sprints.
-  * **¿Qué haremos mañana?** Crear el repositorio en GitHub, configurar los entornos virtuales (`.venv`) y sincronizar Git en los ordenadores de todo el equipo.
-  * **¿Bloqueos?** Ninguno.
+> **Equipo (6 coders):** Nayibeth (SM), Pablo (PO), Carmen, Oscar, Kira y Adolfo.
+> **Dinámica:** *Mob Programming* (pantalla compartida rotativa).
+> **Calendario lectivo (L-V):** No se trabaja ni se hacen commits los fines de semana (28–29 nov y 5–6 dic).
+> **Indicador:** 🔴 **`[DESVIACIÓN]`** si el trabajo real difirió de lo planificado en Trello.
 
 ---
 
-## 🏃‍♂️ Sprint 1: MVP Mínimo (Registro, Validación y Persistencia JSON)
-
-### 📅 Día 2 - 24/11/2026
-* **Equipo de desarrollo:**
-  * **¿Qué hicimos hoy?** Creamos el repositorio `clim_app` en GitHub con `.gitignore`, `README.md` y `requirements.txt`; configuramos el entorno virtual (`.venv`) y acordamos el *Product Backlog* y la *Definition of Done*.
-  * **¿Qué haremos mañana?** Definir la estructura de carpetas (`main.py`, `validations.py`, `store.py`, `alerts.py`, `data/`), los nombres de funciones clave y crear el dataset inicial en `data/`.
-  * **¿Bloqueos?** Ninguno.
-
-### 📅 Día 3 - 25/11/2026
-* **Subgrupo A (Interfaz y Validaciones):**
-  * **¿Qué hicimos hoy?** Creamos el esqueleto del menú en consola (`main.py`) y programamos las validaciones de fechas (`AAAA-MM-DD`) y rangos climáticos en `validations.py` (rama `feat/validaciones`).
-  * **¿Qué haremos mañana?** Revisar y hacer *merge* de la PR `feat/validaciones` a `main`, y conectar las validaciones con la captura de inputs (`try/except`) en `main.py`.
-  * **¿Bloqueos?** Formato de fecha confirmado (`AAAA-MM-DD`) tras revisar `data/mock_real.json`.
-
-* **Subgrupo B (Datos y Persistencia):**
-  * **¿Qué hicimos hoy?** Creamos la estructura de carpetas, generamos los datos históricos reales de Madrid (`data/mock_real.json` y `data/clima_mock.json`) e iniciamos la lectura/guardado del JSON en `store.py`.
-  * **¿Qué haremos mañana?** Completar la función de guardado sin pérdida de datos y el control de registros duplicados (misma fecha y zona) en `store.py`.
-  * **¿Bloqueos?** Unificar nombres de archivos en la documentación (`store.py` y `validations.py`).
-
-### 📅 Día 4 - 26/11/2026
-* **Subgrupo A:**
-  * **¿Qué hice?** Fusionamos en `main` las validaciones (`validations.py`) y avanzamos en las funciones de añadir registros y guardar.
-  * **¿Qué haré hoy?** Probar el flujo completo de registro desde terminal con datos válidos e inválidos (ej. humedad 110 %, textos en campos numéricos).
-  * **¿Bloqueos?** Ninguno.
-
-* **Subgrupo B:**
-  * **¿Qué hice?** Ajustamos la lectura y escritura del JSON en `store.py`.
-  * **¿Qué haré hoy?** Verificar el control de duplicados por fecha y zona y cerrar las tarjetas pendientes del Sprint 1 en Trello.
-  * **¿Bloqueos?** Ninguno.
-
-### 📅 Día 5 - 27/11/2026 *(Plantilla para rellenar)*
-* **Subgrupo A:**
-  * **¿Qué hice?** 
-  * **¿Qué haré hoy?** 
-  * **¿Bloqueos?** 
-
-* **Subgrupo B:**
-  * **¿Qué hice?** 
-  * **¿Qué haré hoy?** 
-  * **¿Bloqueos?** 
-
-### 📅 Día 6 (Cierre Sprint 1: Review y Retrospectiva) - 28/11/2026 *(Plantilla para rellenar)*
-* **Equipo completo:**
-  * **¿Qué hicimos?** Demo corta del MVP mínimo (registro validado y guardado en JSON) y cierre del tablero del Sprint 1.
-  * **¿Acuerdos de Retrospectiva?** *(Anotar en `retrospectivas.md`)*.
+### 📅 Día 1 | 23/11/2026 | Sprint 0 (23/11)
+* **Coder en pantalla:** Nayibeth / Pablo
+* **Tarjetas Trello:** `Tarea 1: Setup y arranque del equipo`
+* **¿Qué hicimos?**
+  * [x] Análisis de requisitos y definición de roles.
+  * [x] Creación del tablero Trello con etiquetas y Sprints.
+* **¿Qué haremos hoy?** Crear repo en GitHub y configurar entornos `.venv`.
+* **¿Bloqueos?** Ninguno.
 
 ---
 
-## 🏃‍♀️ Sprint 2: Consultas, Alertas y Calidad (Días 7 - 13)
-
-### 📅 Día 7 - 30/11/2026 *(Plantilla para rellenar)*
-* **Subgrupo A (Alertas y Logs - `alerts.py`):**
-  * **¿Qué hice?** 
-  * **¿Qué haré hoy?** 
-  * **¿Bloqueos?** 
-
-* **Subgrupo B (Consultas por zona, Tests y Docs - `tests/` y `README.md`):**
-  * **¿Qué hice?** 
-  * **¿Qué haré hoy?** 
-  * **¿Bloqueos?** 
+### 📅 Día 2 | 24/11/2026 | Sprint 1 (24/11 – 30/11)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 2: Datos iniciales (Mock)` | `Tarea 5: Menú principal en consola`
+* **¿Qué hicimos?**
+  * [x] Creación del repositorio `clim_app`, `.gitignore` y `.venv`.
+  * [x] Definición de *Product Backlog* y *Definition of Done*.
+* **¿Qué haremos hoy?** Crear estructura de carpetas (`main.py`, `validations.py`, `store.py`, `alerts.py`) y dataset JSON.
+* **¿Bloqueos?** Ninguno.
 
 ---
-*(Copiar el bloque diario para los días 8 al 12. Recordatorio: el Día 13 se reserva exclusivamente para ensayar y realizar la presentación oral, sin programar).*
 
+### 📅 Día 3 | 25/11/2026 | Sprint 1 (24/11 – 30/11)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 3: Lectura/guardado JSON` | `Tarea 6: Captura de datos` | `Tarea 7: Validación fechas y rangos`
+* **¿Qué hicimos?**
+  * [x] Dataset histórico real (`data/mock_real.json`).
+  * [x] Esqueleto de menú (`main.py`), lectura (`store.py`) y validaciones (`validations.py`).
+* **¿Qué haremos hoy?** Hacer *merge* de la PR `feat/validaciones` y conectar inputs con `try/except`.
+* **¿Bloqueos?** Formato de fecha confirmado (`AAAA-MM-DD`).
+
+---
+
+### 📅 Día 4 | 26/11/2026 | Sprint 1 (24/11 – 30/11)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 4: Control de duplicados`
+* **¿Qué hicimos?**
+  * [x] *Merge* de `validations.py` en `main` y sincronización de los 6 coders.
+  * [x] Avance en registro y guardado de datos.
+* **¿Qué haremos hoy?** Probar flujo de registro con datos válidos e inválidos.
+* **¿Bloqueos?** Ninguno.
+
+---
+
+### 📅 Día 5 | 27/11/2026 | Sprint 1 (24/11 – 30/11)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 3: Lectura/guardado JSON` | `Tarea 4: Control de duplicados`
+* **¿Qué hicimos?**
+  * [x] Ajuste de lectura/escritura JSON en `store.py`.
+  * [x] Verificación de duplicados por fecha y zona.
+* **¿Qué haremos hoy?** Cerrar tarjetas del Sprint 1 en Trello.
+* **¿Bloqueos?** Ninguno.
+
+---
+
+### 📅 Día 6 | 30/11/2026 | Sprint 1 (24/11 – 30/11) — Cierre Sprint 1
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** Cierre `Tareas 2 a 7` (`Done ✅`)
+* **¿Qué hicimos?**
+  * [x] Demo corta del MVP mínimo (registro validado + guardado JSON).
+  * [x] Retrospectiva Sprint 1 (Acuerdos: actualizar `dailies.md` en tiempo real e investigar antes de la sesión de equipo).
+* **¿Qué haremos hoy?** Arrancar Sprint 2 (`Tarea 8` y `Tarea 9`).
+* **¿Bloqueos?** Ninguno.
+
+---
+
+### 📅 Día 7 | 01/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 8: Consulta y filtrado por zona` | `Tarea 9: Sistema de alertas automáticas`
+* **Estado:** 🔴 **`[DESVIACIÓN]`** *En Trello se marcaron cerradas la 8 y la 9, pero en sesión nos centramos en verificar alertas y definir umbrales.*
+* **¿Qué hicimos?**
+  * [x] Verificación de `alerts.py` y definición de rangos de riesgo.
+* **¿Qué haremos hoy?** Integrar alertas en `main.py` y crear `logger.py`.
+* **¿Bloqueos?** Temporal en definición de rangos (resuelto).
+
+---
+
+### 📅 Día 8 | 02/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 10: Sistema de Logs` *(Adolfo)* | `Tarea 11: Tests pytest` *(Kira)*
+* **Estado:** 🔴 **`[DESVIACIÓN]`** *En Trello figuran en curso la 10 y la 11, pero hoy terminamos de integrar alertas de temperatura/humedad en `main.py` y creamos `logger.py`.*
+* **¿Qué hicimos?**
+  * [x] Rangos finales de temperatura y humedad integrados en `main.py`.
+  * [x] Módulo `logger.py` preparado y `dailies.md` actualizado.
+* **¿Qué haremos hoy?** Conectar `log` en `main.py` y empezar `tests/test_app.py`.
+* **¿Bloqueos?** Ninguno.
+
+---
+
+### 📅 Día 9 | 03/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 10: Sistema de Logs` | `Tarea 11: Tests pytest` |`Tarea 14: Estadísticas básicas (Deseable - Pablo)` 
+* **¿Qué hicimos?**
+  * [ ] 
+* **¿Qué haremos hoy?** 
+* **¿Bloqueos?** 
+
+---
+
+### 📅 Día 10 | 04/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 15: Interfaz gráfica (Oscar)` | `Tarea 12: Documentación README.md` | Tarea 13: Preparación speech
+* **¿Qué hicimos?**
+  * [ ] 
+* **¿Qué haremos hoy?** 
+* **¿Bloqueos?** 
+
+---
+
+### 📅 Día 11 | 07/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** `Tarea 13: Ensayo speech` | `Tarea 1_: ` | Cierre tareas rojas
+* **¿Qué hicimos?**
+  * [ ] 
+* **¿Qué haremos hoy?** 
+* **¿Bloqueos?** 
+
+---
+
+### 📅 Día 12 | 08/12/2026 | Sprint 2 (01/12 – 09/12)
+* **Coder en pantalla:** [Nombre Coder]
+* **Tarjetas Trello:** 
+* **¿Qué hicimos?**
+  * [ ] 
+* **¿Qué haremos hoy?** 
+* **¿Bloqueos?** 
+
+---
+
+### 📅 Día 13 | 09/12/2026 | Sprint 2 (01/12 – 09/12) — Presentación Oral
+* **Coder en pantalla:** Equipo completo (6 coders)
+* **Tarjetas Trello:** `Tarea 13: Presentación Oral (Día 13)`
+* **¿Qué hicimos?**
+  * [ ] Ensayo cronometrado y demo en vivo (prohibido programar).
+  * [ ] Exposición final ante el Ayuntamiento.
+* **¿Bloqueos?** Ninguno.
