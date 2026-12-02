@@ -113,25 +113,28 @@ def search():
     zone = get_valid_zone()
     print(f"\n🔍 Buscando histórico de '{zone}'...")
 
+    # Leemos todos los registros del JSON en la variable 'mock'
     mock = download(path_file)
-    # 1. Creamos una caja (lista) vacía donde iremos guardando los que coincidan
+    # Creamos la lista vacía donde guardaremos las coincidencias
     filtered_records = []
 
-    # 2. Sacamos uno por uno cada diccionario (registro) de la lista total del JSON
-    for record in all_records:
-
-        # 3. Comprobamos si la zona del registro (en minúsculas) es igual a la elegida (en minúsculas)
-        if record["zona"].lower() == selected_zone.lower():
-
-            # 4. Si coinciden, metemos ese diccionario completo dentro de nuestra lista de resultados
+    # Recorremos 'mock' (antes ponía 'all_records' y daba error)
+    for record in mock:
+        # Comparamos contra 'zone' (antes ponía 'selected_zone' y daba error)
+        if record["zona"].lower() == zone.lower():
             filtered_records.append(record)
 
+    # Registramos la consulta en el archivo de logs
+    logger.info(f"Consulta realizada para la zona '{zone}': {len(filtered_records)} registros encontrados.")
+
+    # Usamos 'filtered_records' para contar y mostrar (antes ponía 'resultados' y daba error)
     if filtered_records:
-        print(f"📂 Se encontraron {len(resultados)} registros para {zone}:\n")
-        for r in resultados:
+        print(f"📂 Se encontraron {len(filtered_records)} registros para {zone}:\n")
+        for r in filtered_records:
             print(f"📅 {r['fecha']} | 🌡️ {r['temperatura']}ºC | 💧 {r['humedad']}% | 💨 {r['viento']} km/h | 🌧️ {r['lluvia']} mm")
     else:
         print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
+
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
@@ -169,8 +172,18 @@ def start_app():
 
 # Comprobamos si este archivo se está ejecutando directamente y arrancamos el programa
 if __name__ == "__main__":
-    # Arrancamos la aplicación llamando al menú principal
-    start_app()
+    try:
+        # Arrancamos la aplicación llamando al menú principal
+        start_app()
+    except KeyboardInterrupt:
+        # Si el usuario fuerza la salida con Ctrl + C, también lo dejamos registrado
+        logger.warning("Aplicación interrumpida manualmente por el usuario (Ctrl + C).")
+        print("\n👋 Ejecución interrumpida.")
+    except Exception as e:
+        # Si ocurre cualquier otro error inesperado en todo el programa, queda grabado con traza completa
+        logger.error(f"Error inesperado en la aplicación: {e}", exc_info=True)
+        print("❌ Ocurrió un error inesperado. Revisa logs/clim_app.log para más detalles.")
+
 
 
 

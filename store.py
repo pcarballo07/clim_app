@@ -1,6 +1,6 @@
 import json
 import os
-
+from logger import logger
 path_file = "data/mock_real.json"
 
 def download(path: str = path_file) -> list:
@@ -21,6 +21,12 @@ def download(path: str = path_file) -> list:
 
 
 def save_data(datos: list, path: str) -> None:
-    """Guarda la lista actualizada en el JSON."""
-    with open(path, "w", encoding="utf-8") as archivo:
-        json.dump(datos, archivo, indent=4, ensure_ascii=False)
+    """Guarda la lista actualizada en el JSON y registra errores si falla la escritura."""
+    try:
+        with open(path, "w", encoding="utf-8") as archivo:
+            json.dump(datos, archivo, indent=4, ensure_ascii=False)
+        logger.info(f"Datos persistidos correctamente en {path} (Total: {len(datos)} registros).")
+    except Exception as e:
+        logger.error(f"Error crítico al guardar datos en {path}: {e}", exc_info=True)
+        print("❌ Error técnico al guardar los datos. Revisa logs/clim_app.log.")
+
