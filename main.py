@@ -3,6 +3,7 @@ from store import download, save_data
 # Importamos las funciones de validación y comprobación de duplicados desde validations.py
 from validations import (
     is_duplicate,
+    get_valid_date,
     get_valid_zone,
     get_valid_temperature,
     get_valid_humidity,
@@ -12,6 +13,9 @@ from validations import (
 # Importamos la clase date del módulo nativo datetime para obtener la fecha actual
 from datetime import date
 from alerts import evaluate_alerts
+# Importamos el logger centralizado para dejar trazabilidad de los registros guardados
+from logger import logger
+
 
 path_file = "data/mock_real.json"
 
@@ -25,9 +29,10 @@ def register():
     # Mostramos cuántos registros existen antes de añadir el nuevo
     print(f"📊 Estado antes del registro: Hay {len(mock)} registros guardados.")
 
-    # Obtenemos la fecha de hoy en formato AAAA-MM-DD
-    date_app = date.today().strftime("%Y-%m-%d")
+   # Pedimos la fecha o tomamos la de hoy si pulsa Enter
+    date_app = get_valid_date()
     print(f"📅 Captura de datos para la fecha: {date_app}")
+
 
     # Mostramos el menú de estaciones de Madrid y obtenemos la elegida
     zone = get_valid_zone()
@@ -75,7 +80,14 @@ def register():
     mock.append(new_register)
     # Volcamos la lista completa actualizada al archivo JSON
     save_data(mock, path_file)
-    
+    # Determinamos si la acción fue actualizar un registro existente o guardar uno nuevo
+    action = "actualizado" if is_update else "guardado"
+    # Registramos en el archivo de log (nivel INFO) los datos válidos que se acaban de guardar
+    logger.info(
+        f"Registro {action}: Fecha={date_app}, Zona={zone}, "
+        f"Temp={temperature}°C, Hum={humidity}%, Viento={wind} km/h, Lluvia={rain} mm"
+    )
+
     # Mostramos el mensaje exacto DESPUÉS de guardar en el archivo
     if is_update:
         # Si estábamos actualizando un registro existente.
@@ -101,19 +113,21 @@ def search():
     zone = get_valid_zone()
     print(f"\n🔍 Buscando histórico de '{zone}'...")
 
+    # Leemos todos los registros del JSON en la variable 'mock'
     mock = download(path_file)
-    # 1. Creamos una caja (lista) vacía donde iremos guardando los que coincidan
+    # Creamos la lista vacía donde guardaremos las coincidencias
     filtered_records = []
 
-    # 2. Sacamos uno por uno cada diccionario (registro) de la lista total del JSON
+    # Recorremos 'mock' (antes ponía 'all_records' y daba error)
     for record in mock:
-
-        # 3. Comprobamos si la zona del registro (en minúsculas) es igual a la elegida (en minúsculas)
+        # Comparamos contra 'zone' (antes ponía 'selected_zone' y daba error)
         if record["zona"].lower() == zone.lower():
-
-            # 4. Si coinciden, metemos ese diccionario completo dentro de nuestra lista de resultados
             filtered_records.append(record)
 
+    # Registramos la consulta en el archivo de logs
+    logger.info(f"Consulta realizada para la zona '{zone}': {len(filtered_records)} registros encontrados.")
+
+    # Usamos 'filtered_records' para contar y mostrar (antes ponía 'resultados' y daba error)
     if filtered_records:
         print(f"📂 Se encontraron {len(filtered_records)} registros para {zone}:\n")
         for r in filtered_records:
@@ -121,12 +135,12 @@ def search():
     else:
         print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
 
-    input("\nPulsa Enter para volver al menú...")
-    return True
-
 
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
+    # Registramos en el archivo de log (nivel INFO) que se ha iniciado la aplicación
+    logger.info("Aplicación climática iniciada.")
+
     # Este bucle mantiene el programa vivo hasta que el usuario elija Salir
     while True:
         # Imprimimos el marco visual y las opciones del menú
@@ -148,6 +162,8 @@ def start_app():
         # Si elige "3", despedimos al usuario y ejecutamos 'break' para romper el bucle y salir
         elif option == "3":
             print("👋 Cerrando aplicación. ¡Hasta pronto!")
+            # Registramos en el archivo de log (nivel INFO) que el usuario cerró la aplicación
+            logger.info("Aplicación climática cerrada por el usuario.")
             break
         # Si escribe cualquier otra cosa, mostramos aviso de error y el bucle repite el menú
         else:
@@ -156,8 +172,18 @@ def start_app():
 
 # Comprobamos si este archivo se está ejecutando directamente y arrancamos el programa
 if __name__ == "__main__":
-    # Arrancamos la aplicación llamando al menú principal
-    start_app()
+    try:
+        # Arrancamos la aplicación llamando al menú principal
+        start_app()
+    except KeyboardInterrupt:
+        # Si el usuario fuerza la salida con Ctrl + C, también lo dejamos registrado
+        logger.warning("Aplicación interrumpida manualmente por el usuario (Ctrl + C).")
+        print("\n👋 Ejecución interrumpida.")
+    except Exception as e:
+        # Si ocurre cualquier otro error inesperado en todo el programa, queda grabado con traza completa
+        logger.error(f"Error inesperado en la aplicación: {e}", exc_info=True)
+        print("❌ Ocurrió un error inesperado. Revisa logs/clim_app.log para más detalles.")
+
 
 
 

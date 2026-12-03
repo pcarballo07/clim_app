@@ -1,3 +1,5 @@
+# Importamos el logger centralizado para registrar cada alerta meteorológica activada
+from logger import logger
 def evaluate_alerts(record: dict) -> list[str]:
     """
     Evalúa un registro climático y devuelve una lista con las alertas activadas.
@@ -31,5 +33,12 @@ def evaluate_alerts(record: dict) -> list[str]:
         alerts.append("💧 ALERTA POR HUMEDAD EXTREMA (>= 90%)")
     elif humidity <= 20.0:
         alerts.append("💧 ALERTA POR HUMEDAD BAJA (<= 20%)")
+
+    # Si se activó al menos una alerta, registramos cada una en el log con nivel WARNING
+    if alerts:
+      zone = record.get("zona", "Desconocida")
+      date_str = record.get("fecha", "Sin fecha")
+      for alert in alerts:
+        logger.warning(f"Alerta activada en {zone} ({date_str}): {alert}")
 
     return alerts

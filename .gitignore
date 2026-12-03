@@ -1,8 +1,13 @@
 .env
 /venv
+env/
 test.py
 __pycache__/
 *.pyc
+.pytest_cache/
+logs/
+*.log
 /data
 clima_mock.json
 mock_real.json
+
