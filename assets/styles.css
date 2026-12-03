@@ -1,0 +1,163 @@
+/* ==========================================================================
+   PALETA OFICIAL EXTRAÍDA DEL LOGO CLIMAPP MADRID
+   ========================================================================== */
+:root {
+    --navy-madrid: #10375C;   /* Aro exterior y texto ClimApp */
+    --red-madrid: #B81D24;    /* Bandera Comunidad de Madrid */
+    --sky-blue: #2B8AC6;      /* Nube y viento */
+    --sun-gold: #F5B014;      /* Sol */
+    --leaf-green: #388E3C;    /* Hojas y mapa */
+    --bg-soft: #F4F7FA;       /* Fondo limpio */
+}
+
+/* ==========================================================================
+   CABECERA SIMÉTRICA PRINCIPAL
+   ========================================================================== */
+.main-header {
+    text-align: center;
+    padding: 0.6rem 0 1.2rem 0;
+    border-bottom: 3px solid var(--navy-madrid);
+    margin-bottom: 1.5rem;
+}
+
+.main-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--navy-madrid);
+    margin: 0;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.main-subtitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--red-madrid);
+    margin: 0.25rem 0 0 0;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+/* ==========================================================================
+   LOGO ESTÉTICO Y CENTRADO EN EL SIDEBAR
+   ========================================================================== */
+[data-testid="stSidebar"] [data-testid="stImage"] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 0 auto;
+}
+
+[data-testid="stSidebar"] [data-testid="stImage"] img {
+    border-radius: 50%;
+    border: 3px solid var(--navy-madrid);
+    box-shadow: 0 4px 14px rgba(16, 55, 92, 0.18);
+    background-color: #ffffff;
+}
+
+.sidebar-brand {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.sidebar-brand h3 {
+    margin: 0;
+    color: var(--navy-madrid);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.sidebar-brand .brand-sub {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--red-madrid);
+    margin: 2px 0;
+}
+
+.sidebar-brand .brand-org {
+    font-size: 0.8rem;
+    color: #475569;
+    margin: 0;
+}
+
+/* ==========================================================================
+   BOTONES MODERNOS UNIFORMES PARA EL MENÚ DEL SIDEBAR
+   ========================================================================== */
+[data-testid="stSidebar"] div[role="radiogroup"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: 100%;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100% !important;
+    min-height: 46px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    margin: 0 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(38, 131, 218, 0.06);
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    border-color: var(--sky-blue);
+    background-color: #f0f9ff;
+}
+
+/* Oculta el círculo clásico del radio button */
+[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+    display: none;
+}
+
+/* Asegura que el contenedor interno del texto ocupe todo el ancho */
+[data-testid="stSidebar"] div[role="radiogroup"] label > div:last-child {
+    width: 100%;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label p {
+    margin: 0 !important;
+    font-size: 0.95rem;
+    line-height: 1.2;
+}
+
+/* Estilo del botón activo seleccionado */
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+    background-color: var(--navy-madrid);
+    border-color: var(--navy-madrid);
+    box-shadow: 0 3px 8px rgba(16, 55, 92, 0.25);
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+
+
+/* ==========================================================================
+   ADAPTACIÓN MOBILE (RESPONSIVE)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .main-title {
+        font-size: 1.65rem;
+    }
+    .main-subtitle {
+        font-size: 1.05rem;
+    }
+    div.stButton > button,
+    div.stFormSubmitButton > button {
+        width: 100%;
+    }
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap;
+    }
+}

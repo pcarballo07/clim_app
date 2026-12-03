@@ -193,18 +193,34 @@
     },
     {
         "fecha": "2026-12-03",
-        "zona": "Madrid Centro",
-        "temperatura": 20.0,
-        "humedad": 50.0,
-        "viento": 10.0,
-        "lluvia": 0.0
-    },
-    {
-        "fecha": "2026-12-03",
         "zona": "Getafe",
         "temperatura": 25.0,
         "humedad": 25.0,
         "viento": 40.0,
+        "lluvia": 50.0
+    },
+    {
+        "fecha": "2026-12-03",
+        "zona": "",
+        "temperatura": 20.0,
+        "humedad": 20.0,
+        "viento": 20.0,
+        "lluvia": 20.0
+    },
+    {
+        "fecha": "2026-12-03",
+        "zona": "Madrid Centro",
+        "temperatura": 1.0,
+        "humedad": 3.0,
+        "viento": 2.0,
+        "lluvia": 1.5
+    },
+    {
+        "fecha": "2026-12-03",
+        "zona": "Aranjuez",
+        "temperatura": 26.5,
+        "humedad": 52.0,
+        "viento": 14.0,
         "lluvia": 50.0
     }
 ]

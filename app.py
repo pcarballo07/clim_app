@@ -1,133 +1,165 @@
-# para ejecutar el código introducir en terminal: streamlit run app.py
+# Para ejecutar: streamlit run app.py
 
 # ==============================================================================
 # 1. IMPORTACIÓN DE LIBRERÍAS Y MÓDULOS PROPIOS
 # ==============================================================================
-import os                                    # Para comprobar si existe logo.png en disco
-import streamlit as st                       # Librería principal para la interfaz web
-from datetime import date, datetime          # Para manejo de fechas y filtros de periodo
+import os
+import streamlit as st
+from datetime import date, datetime
 
-# Importamos TODOS tus módulos existentes SIN modificarlos
-from store import download, save_data                 # Lectura y escritura del JSON
-from validations import MADRID_STATIONS, is_duplicate # Estaciones AEMET y control de duplicados
-from alerts import evaluate_alerts                    # Evaluación de alertas climáticas
-from logger import logger                             # Registro centralizado de actividad (logs)
-from stats import calculate_full_summary              # Nuevo módulo de cálculo estadístico (US-09)
+from store import download, save_data
+from validations import MADRID_STATIONS, is_duplicate
+from alerts import evaluate_alerts
+from logger import logger
+from stats import calculate_full_summary
 
-# Ruta al archivo JSON histórico y ruta al logotipo de la barra lateral
 PATH_FILE = "data/mock_real.json"
-LOGO_PATH = "logo.png"  # Si lo guardas en una subcarpeta, cambia a "assets/logo.png"
+LOGO_PATH = "logo.png"
+CSS_PATH = "assets/styles.css"
 
 
 # ==============================================================================
-# 2. CONFIGURACIÓN DE LA PÁGINA Y CABECERA PRINCIPAL
+# 2. CONFIGURACIÓN DE PÁGINA Y CARGA DE ESTILOS EXTERNOS
 # ==============================================================================
 st.set_page_config(
-    page_title="App Climática Ayuntamiento",
+    page_title="ClimApp Madrid · Servicio Climático",
     page_icon="🌤️",
-    layout="centered"
+    layout="centered",
+    initial_sidebar_state="auto"
 )
 
-st.title("🌤️ App Climática Ayuntamiento")
-st.caption("Departamento de Resiliencia Urbana y Smart City · Gestión Meteorológica")
+
+def load_css(file_path: str) -> None:
+    """Carga la hoja de estilos externa si existe en disco."""
+    if os.path.exists(file_path):
+        with open(file_path, "r", encoding="utf-8") as f:
+            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 
+load_css(CSS_PATH)
+
+# Cabecera simétrica principal
+st.markdown(
+    """
+    <div class="main-header">
+        <h1 class="main-title">ClimApp Madrid</h1>
+        <p class="main-subtitle">Servicio Climático</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
 # ==============================================================================
-# 3. BANDA LATERAL CON LOGO (logo.png) Y MENÚ DE 3 OPCIONES
+# 3. BANDA LATERAL CON LOGO CENTRADO Y BOTONES UNIFORMES
 # ==============================================================================
+if "menu_opcion" not in st.session_state:
+    st.session_state["menu_opcion"] = "📝 Registrar medición"
+
 with st.sidebar:
-    # Comprobamos si existe logo.png (en la raíz o dentro de assets/) para evitar errores
     ruta_logo_real = LOGO_PATH if os.path.exists(LOGO_PATH) else "assets/logo.png"
 
     if os.path.exists(ruta_logo_real):
-        # Usamos 3 columnas para centrar el logotipo en la banda lateral
-        _, col_centro, _ = st.columns([1, 2, 1])
-        with col_centro:
-            st.image(ruta_logo_real, width=120)
+        # Centrado garantizado mediante columnas de Streamlit
+        _, col_logo, _ = st.columns([1, 2, 1])
+        with col_logo:
+            st.image(ruta_logo_real, use_container_width=True)
     else:
-        st.warning("⚠️ Coloca el archivo `logo.png` en la carpeta del proyecto.")
+        st.warning("⚠️ Coloca el archivo `logo.png` en la raíz o en `assets/`.")
 
-    # Título institucional debajo del logo
     st.markdown(
         """
-        <div style="text-align: center;">
-    <h3 style="margin: 4px 0 0 0; color: #0284c7;">ClimApp Madrid</h3>
-    <p style="font-size: 14px; font-weight: 600; color: #0f172a; margin: 2px 0;">Servicio climático</p>
-    <p style="font-size: 13px; color: #475569; margin: 0;">Comunidad de Madrid · Red AEMET</p>
-</div>
+        <div class="sidebar-brand">
+            <h3>ClimApp Madrid</h3>
+            <p class="brand-sub">Servicio Climático</p>
+            <p class="brand-org">Comunidad de Madrid · Red AEMET</p>
+        </div>
         """,
         unsafe_allow_html=True
     )
 
     st.divider()
 
-    # Menú principal equivalente a las opciones 1, 2 y 3 de start_app() en main.py
-    st.header("🧭 Menú Principal")
-    opcion = st.radio(
-        "Selecciona una acción:",
-        [
-            "1. Registrar nueva medición",
-            "2. Consultar por zona",
-            "3. Consultar estadísticas"
-        ]
-    )
+    opciones_menu = [
+        "📝 Registrar medición",
+        "🔍 Consultar por zona",
+        "📊 Estadísticas"
+    ]
+
+    # Botones nativos de ancho completo (100% uniformes en tamaño)
+    for item in opciones_menu:
+        es_activo = (st.session_state["menu_opcion"] == item)
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            use_container_width=True,
+            type="secondary" if es_activo else "secondary"
+        ):
+            st.session_state["menu_opcion"] = item
+            st.rerun()
+
+opcion = st.session_state["menu_opcion"]
+
 
 
 # ==============================================================================
-# 4. OPCIÓN 1: FORMULARIO DE REGISTRO DE MEDICIONES
+# 4. OPCIÓN 1: FORMULARIO DE REGISTRO (CAMPOS OBLIGATORIOS Y REEMPLAZO LIMPIO)
 # ==============================================================================
-if opcion == "1. Registrar nueva medición":
+if opcion == "📝 Registrar medición":
     st.subheader("📝 Formulario de Registro")
 
     mock = download(PATH_FILE)
     st.info(f"📊 Estado actual: Hay **{len(mock)}** registros guardados en el histórico.")
 
+    # Mostramos mensajes pendientes tras recargar la interfaz (ej. tras reemplazar o cancelar)
+    if "feedback_success" in st.session_state:
+        st.success(st.session_state.pop("feedback_success"))
+    if "feedback_info" in st.session_state:
+        st.info(st.session_state.pop("feedback_info"))
+    if "feedback_alerts" in st.session_state:
+        st.error("🚨 **ALERTAS METEOROLÓGICAS ACTIVADAS:**")
+        for alert in st.session_state.pop("feedback_alerts"):
+            st.warning(alert)
+
     with st.form("formulario_registro"):
-        # Selector de fecha visual con valor por defecto de hoy
         fecha_seleccionada = st.date_input("📅 Fecha de captura", value=date.today())
         date_app = fecha_seleccionada.strftime("%Y-%m-%d")
 
-        # Desplegable con las 7 estaciones oficiales definidas en validations.py
         zone = st.selectbox(
-            "📍 Selecciona la estación / zona:",
+            "📍 Estación / Zona:",
             options=list(MADRID_STATIONS.keys()),
-            format_func=lambda nombre: f"{nombre} {MADRID_STATIONS[nombre]}"
+            index=None,
+            placeholder="Selecciona una estación de Madrid...",
+            format_func=lambda nombre: f"{nombre} ({MADRID_STATIONS[nombre]})"
         )
 
-        # Campos numéricos en dos columnas con los mismos rangos que validations.py
+        # value=None deja los campos vacíos y obliga al usuario a introducir cada medición
         col1, col2 = st.columns(2)
         with col1:
             temperature = st.number_input(
-                "🌡️ Temperatura (°C)", min_value=-20.0, max_value=50.0, value=0.0, step=0.5
+                "🌡️ Temperatura (°C)", min_value=-20.0, max_value=50.0, value=None, step=0.5, placeholder="Ej. 22.5"
             )
             wind = st.number_input(
-                "💨 Viento (km/h)", min_value=0.0, max_value=150.0, value=0.0, step=1.0
+                "💨 Viento (km/h)", min_value=0.0, max_value=150.0, value=None, step=1.0, placeholder="Ej. 15.0"
             )
         with col2:
             humidity = st.number_input(
-                "💧 Humedad (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0
+                "💧 Humedad (%)", min_value=0.0, max_value=100.0, value=None, step=1.0, placeholder="Ej. 45.0"
             )
             rain = st.number_input(
-                "🌧️ Lluvia (mm)", min_value=0.0, max_value=500.0, value=0.0, step=0.5
+                "🌧️ Lluvia (mm)", min_value=0.0, max_value=500.0, value=None, step=0.5, placeholder="Ej. 0.0"
             )
 
-        reemplazar = st.checkbox("⚠️ Reemplazar automáticamente si ya existe un registro para esta fecha y zona")
-        boton_guardar = st.form_submit_button("💾 Guardar medición", type="primary")
+        boton_guardar = st.form_submit_button("💾 Guardar medición", type="secondary")
 
-    # Procesamiento al pulsar el botón de guardar
+    # Procesamiento al pulsar guardar
     if boton_guardar:
-        is_update = False
-
-        if is_duplicate(mock, date_app, zone):
-            if reemplazar:
-                mock = [reg for reg in mock if not (reg["fecha"] == date_app and reg["zona"] == zone)]
-                is_update = True
-            else:
-                st.warning(
-                    f"⚠️ Ya existe un registro para **{zone}** el día **{date_app}**. "
-                    "Marca la casilla de reemplazo si deseas sobrescribirlo."
-                )
-                st.stop()
+        # Validamos que ningún campo esté vacío (incluyendo el 0.0 que sí es válido si el usuario lo escribe)
+        if not zone:
+            st.error("❌ Debes seleccionar una estación antes de guardar.")
+            st.stop()
+        if any(val is None for val in [temperature, humidity, wind, rain]):
+            st.error("❌ Debes rellenar todas las mediciones (Temperatura, Humedad, Viento y Lluvia) antes de guardar.")
+            st.stop()
 
         new_register = {
             "fecha": date_app,
@@ -138,41 +170,85 @@ if opcion == "1. Registrar nueva medición":
             "lluvia": round(float(rain), 1)
         }
 
-        mock.append(new_register)
-        save_data(mock, PATH_FILE)
-
-        action = "actualizado" if is_update else "guardado"
-        logger.info(
-            f"Registro {action} desde web: Fecha={date_app}, Zona={zone}, "
-            f"Temp={temperature}°C, Hum={humidity}%, Viento={wind} km/h, Lluvia={rain} mm"
-        )
-
-        if is_update:
-            st.success(f"🔄 Registro actualizado con éxito. Total: **{len(mock)}** registros.")
+        if is_duplicate(mock, date_app, zone):
+            st.session_state["pending_duplicate"] = new_register
+            st.rerun()
         else:
-            st.success(f"✅ ¡Nuevo registro guardado! Total: **{len(mock)}** registros.")
+            st.session_state.pop("pending_duplicate", None)
+            mock.append(new_register)
+            save_data(mock, PATH_FILE)
 
-        # Evaluamos alertas climáticas usando alerts.py
-        active_alerts = evaluate_alerts(new_register)
-        if active_alerts:
-            st.error("🚨 **ALERTAS METEOROLÓGICAS ACTIVADAS:**")
-            for alert in active_alerts:
-                st.warning(alert)
+            logger.info(
+                f"Registro guardado desde web: Fecha={date_app}, Zona={zone}, "
+                f"Temp={new_register['temperatura']}°C, Hum={new_register['humedad']}%, "
+                f"Viento={new_register['viento']} km/h, Lluvia={new_register['lluvia']} mm"
+            )
+            st.session_state["feedback_success"] = f"✅ ¡Nuevo registro guardado! Total: **{len(mock)}** registros."
+            active_alerts = evaluate_alerts(new_register)
+            if active_alerts:
+                st.session_state["feedback_alerts"] = active_alerts
+            st.rerun()
+
+    # Confirmación dinámica SOLO si el registro estaba duplicado
+    if "pending_duplicate" in st.session_state:
+        pendiente = st.session_state["pending_duplicate"]
+        st.warning(
+            f"⚠️ Ya existe un registro para **{pendiente['zona']}** el día **{pendiente['fecha']}**. "
+            "¿Deseas reemplazarlo con los nuevos datos?"
+        )
+        c_confirm, c_cancel = st.columns(2)
+        with c_confirm:
+            if st.button("🔄 Sí, reemplazar", type="primary"):
+                mock = [
+                    reg for reg in mock
+                    if not (reg["fecha"] == pendiente["fecha"] and reg["zona"].lower() == pendiente["zona"].lower())
+                ]
+                mock.append(pendiente)
+                save_data(mock, PATH_FILE)
+
+                logger.info(
+                    f"Registro actualizado desde web: Fecha={pendiente['fecha']}, Zona={pendiente['zona']}, "
+                    f"Temp={pendiente['temperatura']}°C, Hum={pendiente['humedad']}%, "
+                    f"Viento={pendiente['viento']} km/h, Lluvia={pendiente['lluvia']} mm"
+                )
+                st.session_state["feedback_success"] = f"🔄 Registro actualizado con éxito. Total: **{len(mock)}** registros."
+                active_alerts = evaluate_alerts(pendiente)
+                if active_alerts:
+                    st.session_state["feedback_alerts"] = active_alerts
+
+                del st.session_state["pending_duplicate"]
+                st.rerun()
+
+        with c_cancel:
+            if st.button("❌ Cancelar"):
+                del st.session_state["pending_duplicate"]
+                st.session_state["feedback_info"] = "🚫 Operación cancelada. Se conservó el registro anterior."
+                st.rerun()
+
 
 
 # ==============================================================================
-# 5. OPCIÓN 2: CONSULTA POR ZONA, FILTRO DE PERIODO Y GRÁFICOS
+# 5. OPCIÓN 2: CONSULTA POR ZONA (SIN ZONA INICIAL, FECHA HOY Y TOTAL GLOBAL)
 # ==============================================================================
-elif opcion == "2. Consultar por zona":
+elif opcion == "🔍 Consultar por zona":
     st.subheader("🔍 Consulta por Estación / Zona")
+
+    mock = download(PATH_FILE)
+    st.info(f"🌐 Total de registros globales en la base de datos: **{len(mock)}**")
 
     zone = st.selectbox(
         "📍 Elige la estación que deseas consultar:",
         options=list(MADRID_STATIONS.keys()),
-        format_func=lambda nombre: f"{nombre}  {MADRID_STATIONS[nombre]}"
+        index=None,
+        placeholder="Selecciona una estación para filtrar...",
+        format_func=lambda nombre: f"{nombre} ({MADRID_STATIONS[nombre]})"
     )
 
-    mock = download(PATH_FILE)
+    if not zone:
+        st.date_input("📅 Fecha actual:", value=date.today(), disabled=True)
+        st.caption("👆 Elige una estación en el selector superior para ver su histórico y gráficas.")
+        st.stop()
+
     zone_records = sorted(
         [record for record in mock if record["zona"].lower() == zone.lower()],
         key=lambda r: r["fecha"]
@@ -182,12 +258,11 @@ elif opcion == "2. Consultar por zona":
         fecha_min = datetime.strptime(zone_records[0]["fecha"], "%Y-%m-%d").date()
         fecha_max = datetime.strptime(zone_records[-1]["fecha"], "%Y-%m-%d").date()
 
-        # Filtro de periodo con fecha de inicio y fin
         f_col1, f_col2 = st.columns(2)
         with f_col1:
-            fecha_inicio = st.date_input("📅 Fecha de inicio (Primero registro):", value=fecha_min, min_value=fecha_min, max_value=fecha_max)
+            fecha_inicio = st.date_input("📅 Fecha de inicio:", value=fecha_min, min_value=fecha_min, max_value=fecha_max)
         with f_col2:
-            fecha_fin = st.date_input("📅 Fecha de fin (Último registro):", value=fecha_max, min_value=fecha_min, max_value=fecha_max)
+            fecha_fin = st.date_input("📅 Fecha de fin:", value=fecha_max, min_value=fecha_min, max_value=fecha_max)
 
         if fecha_inicio > fecha_fin:
             st.error("❌ La fecha de inicio no puede ser posterior a la fecha de fin.")
@@ -207,7 +282,6 @@ elif opcion == "2. Consultar por zona":
             st.success(f"📂 Se encontraron **{len(filtered_records)}** registros para **{zone}**:")
             st.dataframe(filtered_records, use_container_width=True)
 
-            # Tarjetas del último registro del periodo
             ultimo = filtered_records[-1]
             st.markdown(f"#### 📌 Última medición del periodo (`{ultimo['fecha']}`)")
             m1, m2, m3, m4 = st.columns(4)
@@ -218,23 +292,23 @@ elif opcion == "2. Consultar por zona":
 
             st.divider()
 
-            # Gráficos individuales por indicador
+            # Gráficos guiados por los colores del logo (#B81D24 rojo, #2B8AC6 azul cielo, #388E3C verde, #10375C marino)
             st.markdown(f"#### 📈 Evolución de indicadores en {zone}")
             g_col1, g_col2 = st.columns(2)
             with g_col1:
                 st.markdown("**🌡️ Temperatura (°C)**")
-                st.line_chart(filtered_records, x="fecha", y="temperatura", color="#ef4444")
+                st.line_chart(filtered_records, x="fecha", y="temperatura", color="#B81D24")
             with g_col2:
                 st.markdown("**💧 Humedad Relativa (%)**")
-                st.line_chart(filtered_records, x="fecha", y="humedad", color="#0284c7")
+                st.line_chart(filtered_records, x="fecha", y="humedad", color="#2B8AC6")
 
             g_col3, g_col4 = st.columns(2)
             with g_col3:
                 st.markdown("**💨 Velocidad del Viento (km/h)**")
-                st.line_chart(filtered_records, x="fecha", y="viento", color="#0d9488")
+                st.line_chart(filtered_records, x="fecha", y="viento", color="#388E3C")
             with g_col4:
                 st.markdown("**🌧️ Precipitación / Lluvia (mm)**")
-                st.bar_chart(filtered_records, x="fecha", y="lluvia", color="#3b82f6")
+                st.bar_chart(filtered_records, x="fecha", y="lluvia", color="#10375C")
         else:
             st.warning(f"⚠️ No hay registros para **{zone}** entre `{inicio_str}` y `{fin_str}`.")
     else:
@@ -242,9 +316,9 @@ elif opcion == "2. Consultar por zona":
 
 
 # ==============================================================================
-# 6. OPCIÓN 3: ESTADÍSTICAS CLIMÁTICAS (Conectado a stats.py)
+# 6. OPCIÓN 3: ESTADÍSTICAS CLIMÁTICAS (BOTONES MODERNOS DE ALCANCE)
 # ==============================================================================
-elif opcion == "3. Consultar estadísticas":
+elif opcion == "📊 Estadísticas":
     st.subheader("📊 Estadísticas Climáticas")
 
     mock = download(PATH_FILE)
@@ -253,14 +327,17 @@ elif opcion == "3. Consultar estadísticas":
         st.info("ℹ️ No hay registros guardados todavía para calcular estadísticas.")
         st.stop()
 
-    # Selector de alcance equivalente a sub_option 1 y 2 en main.py
-    alcance = st.radio(
-        "Elige el alcance del análisis:",
-        ["Estadísticas globales (todas las estaciones)", "Estadísticas por estación / zona"],
-        horizontal=True
-    )
+    opciones_alcance = ["🌍 Global (Todas las estaciones)", "📍 Por estación / zona"]
+    if hasattr(st, "segmented_control"):
+        alcance = st.segmented_control(
+            "Elige el alcance del análisis:",
+            options=opciones_alcance,
+            default=opciones_alcance[0]
+        )
+    else:
+        alcance = st.radio("Elige el alcance del análisis:", opciones_alcance, horizontal=True)
 
-    if alcance == "Estadísticas globales (todas las estaciones)":
+    if alcance == opciones_alcance[0] or alcance is None:
         registros_analizar = mock
         titulo_resumen = "Todas las estaciones (Global)"
         logger.info(f"Estadísticas globales consultadas desde web ({len(mock)} registros).")
@@ -268,20 +345,22 @@ elif opcion == "3. Consultar estadísticas":
         zone = st.selectbox(
             "📍 Selecciona la estación:",
             options=list(MADRID_STATIONS.keys()),
+            index=None,
+            placeholder="Elige una estación...",
             format_func=lambda nombre: f"{nombre} (AEMET: {MADRID_STATIONS[nombre]})"
         )
+        if not zone:
+            st.stop()
         registros_analizar = [r for r in mock if r["zona"].lower() == zone.lower()]
         titulo_resumen = f"Zona {zone}"
         logger.info(f"Estadísticas web consultadas para '{zone}' ({len(registros_analizar)} registros).")
 
-    # Llamamos directamente a la función calculate_full_summary() de tu módulo stats.py
     summary = calculate_full_summary(registros_analizar)
 
     if summary:
         total_reg = summary["temperatura"]["total_records"]
         st.success(f"📈 Resumen estadístico: **{titulo_resumen}** (**{total_reg}** registros analizados)")
 
-        # Configuración visual de cada indicador para pintarlo en tarjetas ordenadas
         config_indicadores = [
             ("temperatura", "🌡️ Temperatura", "°C"),
             ("humedad", "💧 Humedad Relativa", "%"),
@@ -289,7 +368,6 @@ elif opcion == "3. Consultar estadísticas":
             ("lluvia", "🌧️ Precipitación / Lluvia", "mm"),
         ]
 
-        # Recorremos los 4 indicadores calculados por stats.py y mostramos Media, Mínimo y Máximo
         for clave, titulo, unidad in config_indicadores:
             metricas = summary[clave]
             st.markdown(f"##### {titulo}")
