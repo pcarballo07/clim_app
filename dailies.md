@@ -19,7 +19,7 @@
 ---
 
 ### 📅 Día 2 | 24/11/2026 | Sprint 1 (24/11 – 30/11)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Pablo
 * **Tarjetas Trello:** `Tarea 2: Datos iniciales (Mock)` | `Tarea 5: Menú principal en consola`
 * **¿Qué hicimos?**
   * [x] Creación del repositorio `clim_app`, `.gitignore` y `.venv`.
@@ -30,7 +30,7 @@
 ---
 
 ### 📅 Día 3 | 25/11/2026 | Sprint 1 (24/11 – 30/11)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Carmen
 * **Tarjetas Trello:** `Tarea 3: Lectura/guardado JSON` | `Tarea 6: Captura de datos` | `Tarea 7: Validación fechas y rangos`
 * **¿Qué hicimos?**
   * [x] Dataset histórico real (`data/mock_real.json`).
@@ -41,7 +41,7 @@
 ---
 
 ### 📅 Día 4 | 26/11/2026 | Sprint 1 (24/11 – 30/11)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Nayibeth
 * **Tarjetas Trello:** `Tarea 4: Control de duplicados`
 * **¿Qué hicimos?**
   * [x] *Merge* de `validations.py` en `main` y sincronización de los 6 coders.
@@ -52,7 +52,7 @@
 ---
 
 ### 📅 Día 5 | 27/11/2026 | Sprint 1 (24/11 – 30/11)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Carmen
 * **Tarjetas Trello:** `Tarea 3: Lectura/guardado JSON` | `Tarea 4: Control de duplicados`
 * **¿Qué hicimos?**
   * [x] Ajuste de lectura/escritura JSON en `store.py`.
@@ -63,7 +63,7 @@
 ---
 
 ### 📅 Día 6 | 30/11/2026 | Sprint 1 (24/11 – 30/11) — Cierre Sprint 1
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Oscar
 * **Tarjetas Trello:** Cierre `Tareas 2 a 7` (`Done ✅`)
 * **¿Qué hicimos?**
   * [x] Demo corta del MVP mínimo (registro validado + guardado JSON).
@@ -74,7 +74,7 @@
 ---
 
 ### 📅 Día 7 | 01/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Pablo
 * **Tarjetas Trello:** `Tarea 8: Consulta y filtrado por zona` | `Tarea 9: Sistema de alertas automáticas`
 * **Estado:** 🔴 **`[DESVIACIÓN]`** *En Trello se marcaron cerradas la 8 y la 9, pero en sesión nos centramos en verificar alertas y definir umbrales.*
 * **¿Qué hicimos?**
@@ -85,7 +85,7 @@
 ---
 
 ### 📅 Día 8 | 02/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Adolfo y Kira
 * **Tarjetas Trello:** `Tarea 10: Sistema de Logs` *(Adolfo)* | `Tarea 11: Tests pytest` *(Kira)*
 * **Estado:** 🔴 **`[DESVIACIÓN]`** *En Trello figuran en curso la 10 y la 11, pero hoy terminamos de integrar alertas de temperatura/humedad en `main.py` y creamos `logger.py`.*
 * **¿Qué hicimos?**
@@ -97,7 +97,7 @@
 ---
 
 ### 📅 Día 9 | 03/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
+* **Coder en pantalla:** Adolfo
 * **Tarjetas Trello:** `Tarea 10: Sistema de Logs` | `Tarea 11: Tests pytest` |`Tarea 14: Estadísticas básicas (Deseable - Pablo)` 
 * **¿Qué hicimos?**
   * [ ] 
