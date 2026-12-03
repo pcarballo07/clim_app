@@ -1,5 +1,7 @@
 # Importamos las funciones de lectura y escritura desde el módulo store.py
 from store import download, save_data
+from stats import calculate_full_summary, display_console_summary
+
 # Importamos las funciones de validación y comprobación de duplicados desde validations.py
 from validations import (
     is_duplicate,
@@ -136,6 +138,50 @@ def search():
         print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
 
 
+
+def show_statistics():
+    print("\n--- ESTADÍSTICAS CLIMÁTICAS ---")
+
+    # Cargamos todos los registros almacenados en el JSON
+    mock = download(path_file)
+
+    # Si el archivo está vacío, avisamos y volvemos al menú sin hacer cálculos
+    if not mock:
+        print("ℹ️ No hay registros guardados todavía para calcular estadísticas.")
+        input("\nPulsa Enter para volver al menú...")
+        return
+
+    # Preguntamos al usuario si quiere el resumen global o filtrado por una zona concreta
+    print("1. Estadísticas globales (todas las estaciones)")
+    print("2. Estadísticas por estación / zona")
+    sub_option = input("\nElige el alcance de las estadísticas (1-2): ").strip()
+
+    if sub_option == "1":
+        # Calculamos las métricas sobre toda la lista completa
+        summary = calculate_full_summary(mock)
+        display_console_summary("Todas las estaciones (Global)", summary)
+        logger.info(f"Estadísticas globales consultadas ({len(mock)} registros analizados).")
+
+    elif sub_option == "2":
+        # Reutilizamos el selector validado de zonas
+        zone = get_valid_zone()
+        # Filtramos los registros que pertenecen a esa zona
+        filtered_records = [r for r in mock if r["zona"].lower() == zone.lower()]
+
+        if filtered_records:
+            summary = calculate_full_summary(filtered_records)
+            display_console_summary(f"Zona {zone}", summary)
+            logger.info(f"Estadísticas consultadas para '{zone}' ({len(filtered_records)} registros).")
+        else:
+            print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
+
+    else:
+        print("❌ Opción no válida. Volviendo al menú principal...")
+
+    input("\nPulsa Enter para volver al menú...")
+
+
+
 # Definimos la función que controla el menú principal de la aplicación
 def start_app():
     # Registramos en el archivo de log (nivel INFO) que se ha iniciado la aplicación
@@ -149,9 +195,10 @@ def start_app():
         print("==============================")
         print("1. Registrar nueva medición")
         print("2. Consultar por zona")
-        print("3. Salir")
+        print("3. Consultar estadísticas")
+        print("4. Salir")
         
-        option = input("\nElige una opción (1-3): ").strip()
+        option = input("\nElige una opción (1-4): ").strip()
         
         # Si elige "1", llamamos a la función de registro
         if option == "1":
@@ -159,8 +206,11 @@ def start_app():
         # Si elige "2", llamamos a la función de consulta por zona
         elif option == "2":
             search()
-        # Si elige "3", despedimos al usuario y ejecutamos 'break' para romper el bucle y salir
+        # Si elige "3", llamamos a la función de estadísticas
         elif option == "3":
+            show_statistics()
+        # Si elige "4", despedimos al usuario y ejecutamos 'break' para romper el bucle y salir
+        elif option == "4":
             print("👋 Cerrando aplicación. ¡Hasta pronto!")
             # Registramos en el archivo de log (nivel INFO) que el usuario cerró la aplicación
             logger.info("Aplicación climática cerrada por el usuario.")
