@@ -4,6 +4,7 @@ from logger import logger
 
 # Constante de tipo diccionario que relaciona el nombre de cada estación con su código oficial AEMET
 MADRID_STATIONS = {
+    "": "",  # Opción vacía para que el usuario pueda elegir no seleccionar ninguna estación
     "Madrid Centro": "3195",        # Estación de Madrid, Parque del Retiro
     "Madrid Barajas": "3129",       # Estación de Madrid, Aeropuerto
     "Getafe": "3200",               # Estación de Getafe

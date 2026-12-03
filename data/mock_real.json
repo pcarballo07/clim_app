@@ -105,14 +105,6 @@
     },
     {
         "fecha": "2026-11-27",
-        "zona": "Getafe",
-        "temperatura": 20.0,
-        "humedad": 90.0,
-        "viento": 100.0,
-        "lluvia": 400.0
-    },
-    {
-        "fecha": "2026-11-27",
         "zona": "Madrid Centro",
         "temperatura": 49.0,
         "humedad": 25.0,
@@ -190,5 +182,29 @@
         "humedad": 80.0,
         "viento": 100.0,
         "lluvia": 150.0
+    },
+    {
+        "fecha": "2026-11-27",
+        "zona": "Getafe",
+        "temperatura": 20.0,
+        "humedad": 50.0,
+        "viento": 10.0,
+        "lluvia": 0.0
+    },
+    {
+        "fecha": "2026-12-03",
+        "zona": "Madrid Centro",
+        "temperatura": 20.0,
+        "humedad": 50.0,
+        "viento": 10.0,
+        "lluvia": 0.0
+    },
+    {
+        "fecha": "2026-12-03",
+        "zona": "Getafe",
+        "temperatura": 25.0,
+        "humedad": 25.0,
+        "viento": 40.0,
+        "lluvia": 50.0
     }
 ]
