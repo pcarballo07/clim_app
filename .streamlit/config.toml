@@ -1,0 +1,9 @@
+# ==============================================================================
+# CONFIGURACIÓN VISUAL DE STREAMLIT (FONDO BLANCO PURO)
+# ==============================================================================
+[theme]
+base = "light"                       # Fuerza el modo claro en cualquier dispositivo
+primaryColor = "#0284c7"             # Color azul principal para botones y controles
+backgroundColor = "#ffffff"          # Fondo principal blanco puro
+secondaryBackgroundColor = "#f1f5f9" # Fondo gris muy suave para la barra lateral
+textColor = "#0f172a"                # Texto oscuro de alto contraste
