@@ -110,18 +110,14 @@ if opcion == "📝 Registrar medición":
     mock = download(PATH_FILE)
     st.info(f"📊 Estado actual: Hay **{len(mock)}** registros guardados en el histórico.")
 
-    # Mostramos mensajes pendientes tras recargar la interfaz (ej. tras reemplazar o cancelar)
-    if "feedback_success" in st.session_state:
-        st.success(st.session_state.pop("feedback_success"))
-    if "feedback_info" in st.session_state:
-        st.info(st.session_state.pop("feedback_info"))
-    if "feedback_alerts" in st.session_state:
-        st.error("🚨 **ALERTAS METEOROLÓGICAS ACTIVADAS:**")
-        for alert in st.session_state.pop("feedback_alerts"):
-            st.warning(alert)
+    
 
-    with st.form("formulario_registro"):
-        fecha_seleccionada = st.date_input("📅 Fecha de captura", value=date.today())
+    with st.form("formulario_registro", clear_on_submit=True):
+        fecha_seleccionada = st.date_input(
+            "📅 Fecha de captura",
+            value=date.today(),
+            max_value=date.today()
+        )
         date_app = fecha_seleccionada.strftime("%Y-%m-%d")
 
         zone = st.selectbox(
@@ -184,6 +180,7 @@ if opcion == "📝 Registrar medición":
                 f"Viento={new_register['viento']} km/h, Lluvia={new_register['lluvia']} mm"
             )
             st.session_state["feedback_success"] = f"✅ ¡Nuevo registro guardado! Total: **{len(mock)}** registros."
+            st.session_state["last_saved_record"] = new_register
             active_alerts = evaluate_alerts(new_register)
             if active_alerts:
                 st.session_state["feedback_alerts"] = active_alerts
@@ -212,6 +209,7 @@ if opcion == "📝 Registrar medición":
                     f"Viento={pendiente['viento']} km/h, Lluvia={pendiente['lluvia']} mm"
                 )
                 st.session_state["feedback_success"] = f"🔄 Registro actualizado con éxito. Total: **{len(mock)}** registros."
+                st.session_state["last_saved_record"] = pendiente
                 active_alerts = evaluate_alerts(pendiente)
                 if active_alerts:
                     st.session_state["feedback_alerts"] = active_alerts
@@ -224,6 +222,17 @@ if opcion == "📝 Registrar medición":
                 del st.session_state["pending_duplicate"]
                 st.session_state["feedback_info"] = "🚫 Operación cancelada. Se conservó el registro anterior."
                 st.rerun()
+    # Mostramos mensajes pendientes tras recargar la interfaz (ej. tras reemplazar o cancelar)
+    if "feedback_success" in st.session_state:
+        st.success(st.session_state.pop("feedback_success"))
+        if "last_saved_record" in st.session_state:
+            st.dataframe([st.session_state.pop("last_saved_record")], use_container_width=True, hide_index=True)
+    if "feedback_info" in st.session_state:
+        st.info(st.session_state.pop("feedback_info"))
+    if "feedback_alerts" in st.session_state:
+        st.error("🚨 **ALERTAS METEOROLÓGICAS ACTIVADAS:**")
+        for alert in st.session_state.pop("feedback_alerts"):
+            st.warning(alert)
 
 
 
@@ -251,12 +260,13 @@ elif opcion == "🔍 Consultar por zona":
 
     zone_records = sorted(
         [record for record in mock if record["zona"].lower() == zone.lower()],
-        key=lambda r: r["fecha"]
+        key=lambda r: r["fecha"],
+        reverse=True
     )
 
     if zone_records:
-        fecha_min = datetime.strptime(zone_records[0]["fecha"], "%Y-%m-%d").date()
-        fecha_max = datetime.strptime(zone_records[-1]["fecha"], "%Y-%m-%d").date()
+        fecha_min = datetime.strptime(zone_records[-1]["fecha"], "%Y-%m-%d").date()
+        fecha_max = datetime.strptime(zone_records[0]["fecha"], "%Y-%m-%d").date()
 
         f_col1, f_col2 = st.columns(2)
         with f_col1:

@@ -34,6 +34,7 @@ clim_app/
 ├── dailies.md          # Bitácora metodológica Scrum (Daily meetings, roles y Sprints)
 └── data/
     └── mock_real.json   # Dataset de mediciones alimentado vía API AEMET OpenData
+
 ```
 
 ---
@@ -173,7 +174,9 @@ python main.py
 ### 3. Ejecutar la Suite de Test
 
 ```bash
-pytest test_app.py -v
+python -m pytest -v
+
+python -m pytest
 ```
 
 ### 4. (Opcional) Ejecutar la Interfaz Web (Streamlit)

@@ -22,19 +22,23 @@ from logger import logger
 path_file = "data/mock_real.json"
 
 # Definimos la función principal para registrar una nueva medición climática
-def register():
-    # Imprimimos el encabezado de la sección en la terminal
-    print("\n--- FORMULARIO DE REGISTRO ---")
-
+def register() -> bool:
+    """Función principal para registrar una nueva medición climática.
+    Esta función gestiona la entrada de datos del usuario, valida los valores,
+    verifica duplicados, guarda los datos en un archivo JSON y registra la acción en el log.
+    Returns:
+        bool: True si el registro fue exitoso, False si se canceló por duplicado.
+    """
     # Leemos el estado inicial del JSON
     mock = download(path_file)
     # Mostramos cuántos registros existen antes de añadir el nuevo
-    print(f"📊 Estado antes del registro: Hay {len(mock)} registros guardados.")
+    # print(f"📊 Existen: {len(mock)} registros guardados.")
+
+     # Imprimimos el encabezado de la sección en la terminal
+    print("\n--- FORMULARIO DE REGISTRO ---")
 
    # Pedimos la fecha o tomamos la de hoy si pulsa Enter
     date_app = get_valid_date()
-    print(f"📅 Captura de datos para la fecha: {date_app}")
-
 
     # Mostramos el menú de estaciones de Madrid y obtenemos la elegida
     zone = get_valid_zone()
@@ -48,14 +52,18 @@ def register():
         answer = input(f"⚠️ Registro ya existente, ¿desea reemplazarlo? (s/n): ").strip().lower()
         if answer == "s":
             # Eliminamos el registro existente
-            mock = [reg for reg in mock if not (reg["fecha"] == date_app and reg["zona"] == zone)]
+            mock = [reg for reg in mock if not (reg["fecha"] == date_app and reg["zona"].lower() == zone.lower())]
             # Marcamos que estamos actualizando un registro existente
             is_update = True
+            print(f"\n🔄 Actualizando registro para '{zone}' ({date_app}). Introduce los nuevos datos:")
         # Si no escribe 's', cancelamos y salimos sin guardar nada
         else:
+            logger.info(f"Reemplazo cancelado por el usuario para {zone} ({date_app}).")
+            print("🚫 Registro cancelado. No se realizaron cambios.")
+            input("\nPulsa Enter para volver al menú...")
             return False
     else:
-        print(f"✅ Estación '{zone}'. Introduce los datos:")
+        print(f"\n📝 Nuevo registro para '{zone}' ({date_app}). Introduce los datos:")
 
     # Pedimos y validamos cada medición numérica
     temperature = get_valid_temperature()
@@ -63,8 +71,6 @@ def register():
     wind = get_valid_wind()
     rain = get_valid_rain()
     
-    
-
     # Mostramos un resumen de los datos introducidos antes de guardarlos
     print(f"\n📋 Informe: {date_app} | {zone} | {temperature}ºC | {humidity}% | {wind} km/h | {rain} mm")
 
@@ -82,25 +88,23 @@ def register():
     mock.append(new_register)
     # Volcamos la lista completa actualizada al archivo JSON
     save_data(mock, path_file)
-    # Determinamos si la acción fue actualizar un registro existente o guardar uno nuevo
-    action = "actualizado" if is_update else "guardado"
-    # Registramos en el archivo de log (nivel INFO) los datos válidos que se acaban de guardar
-    logger.info(
-        f"Registro {action}: Fecha={date_app}, Zona={zone}, "
-        f"Temp={temperature}°C, Hum={humidity}%, Viento={wind} km/h, Lluvia={rain} mm"
-    )
 
-    # Mostramos el mensaje exacto DESPUÉS de guardar en el archivo
+    # Determinamos si la acción fue actualizar un registro existente o guardar uno nuevo
     if is_update:
         # Si estábamos actualizando un registro existente.
         print(f"🔄 Registro actualizado con éxito. Total: {len(mock)} registros guardados.")
     else:
         # Si es un registro nuevo.
-        print(f"✅ ¡Nuevo registro guardado! Total: {len(mock)} registros guardados.")
+        logger.info(
+        f"Registro: Fecha={date_app}, Zona={zone}, "
+        f"Temp={temperature}°C, Hum={humidity}%, Viento={wind} km/h, Lluvia={rain} mm"
+    )
+        print(f"✅ ¡Nuevo registro guardado! Total: {len(mock)} registros.")
 
     active_alerts = evaluate_alerts(new_register)
     if active_alerts:
         print("\n🚨 --- ALERTAS METEOROLÓGICAS ACTIVADAS ---")
+
         for alert in active_alerts:
             print(alert)
 
@@ -108,8 +112,16 @@ def register():
     return True
 
 
-def search():
-    print("\n--- CONSULTA POR ESTACIÓN / ZONA ---")
+def search() -> None:
+    """Función para consultar registros por estación / zona.
+    Esta función permite al usuario seleccionar una estación y buscar todos los registros
+    asociados a esa zona, mostrando los resultados en la terminal y registrando la consulta en el log.
+    Returns:
+        None
+    """
+    print("\n=====================================")
+    print("\n   CONSULTA POR ESTACIÓN / ZONA")
+    print("\n======================================")
 
     # Reutilizamos el selector de estaciones para evitar errores al escribir
     zone = get_valid_zone()
@@ -120,9 +132,7 @@ def search():
     # Creamos la lista vacía donde guardaremos las coincidencias
     filtered_records = []
 
-    # Recorremos 'mock' (antes ponía 'all_records' y daba error)
     for record in mock:
-        # Comparamos contra 'zone' (antes ponía 'selected_zone' y daba error)
         if record["zona"].lower() == zone.lower():
             filtered_records.append(record)
 
@@ -137,10 +147,19 @@ def search():
     else:
         print(f"ℹ️ No hay registros guardados todavía para '{zone}'.")
 
+    input("\nPulsa Enter para volver al menú...")
+    
 
-
-def show_statistics():
-    print("\n--- ESTADÍSTICAS CLIMÁTICAS ---")
+def show_statistics() -> None:
+    """Función para mostrar estadísticas globales o por estación.
+    Esta función permite al usuario elegir entre ver estadísticas globales de todas las estaciones
+    o filtradas por una estación concreta, mostrando los resultados en la terminal y registrando la consulta en el log.
+    Returns:
+        None
+    """
+    print("\n=====================================")
+    print("   ESTADÍSTICAS CLIMÁTICAS   ")
+    print("======================================")
 
     # Cargamos todos los registros almacenados en el JSON
     mock = download(path_file)
@@ -181,18 +200,23 @@ def show_statistics():
     input("\nPulsa Enter para volver al menú...")
 
 
-
 # Definimos la función que controla el menú principal de la aplicación
-def start_app():
+def start_app() -> None:
+    """Función que controla el menú principal de la aplicación.
+    Esta función mantiene el programa en ejecución hasta que el usuario decida salir, 
+    mostrando las opciones disponibles y llamando a las funciones correspondientes según la elección del usuario.
+    Returns:
+        None
+    """
     # Registramos en el archivo de log (nivel INFO) que se ha iniciado la aplicación
     logger.info("Aplicación climática iniciada.")
 
     # Este bucle mantiene el programa vivo hasta que el usuario elija Salir
     while True:
         # Imprimimos el marco visual y las opciones del menú
-        print("\n==============================")
+        print("\n======================================")
         print("  APP CLIMÁTICA AYUNTAMIENTO  ")
-        print("==============================")
+        print("======================================")
         print("1. Registrar nueva medición")
         print("2. Consultar por zona")
         print("3. Consultar estadísticas")
@@ -217,7 +241,7 @@ def start_app():
             break
         # Si escribe cualquier otra cosa, mostramos aviso de error y el bucle repite el menú
         else:
-            print("❌ Opción no válida. Por favor, escribe 1, 2 o 3.")
+            print("❌ Opción no válida. Por favor, escribe 1, 2 3 o 4.")
 
 
 # Comprobamos si este archivo se está ejecutando directamente y arrancamos el programa

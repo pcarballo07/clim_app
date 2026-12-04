@@ -8,6 +8,11 @@ def calculate_indicator_metrics(records: list[dict], indicator: str) -> dict | N
     """
     Calcula los valores mínimo, máximo y medio de un indicador meteorológico concreto
     (por ejemplo, 'temperatura') a partir de una lista de registros climáticos.
+    Args:
+        records (list[dict]): Lista de diccionarios con los datos meteorológicos.
+        indicator (str): Nombre del indicador a analizar (ej. 'temperatura').
+    Returns:
+        dict | None: Diccionario con las métricas calculadas o None si no hay registros.
     """
     # Devolvemos None si la lista está vacía para evitar un error de división por cero (ZeroDivisionError)
     if not records:
@@ -34,6 +39,10 @@ def calculate_full_summary(records: list[dict]) -> dict:
     """
     Recorre los 4 indicadores climáticos y devuelve un diccionario maestro
     con el mínimo, máximo y media de cada uno de ellos.
+    Args:
+        records (list[dict]): Lista de diccionarios con los datos meteorológicos.
+    Returns:
+        dict: Diccionario con las métricas de cada indicador (temperatura, humedad, viento, lluvia).    
     """
     # Si no hay registros, devolvemos un diccionario vacío
     if not records:
@@ -48,7 +57,13 @@ def calculate_full_summary(records: list[dict]) -> dict:
 
 
 def display_console_summary(title: str, summary: dict) -> None:
-    """Imprime las estadísticas meteorológicas calculadas en consola de forma limpia y legible."""
+    """Imprime las estadísticas meteorológicas calculadas en consola de forma limpia y legible.
+    Args:
+        title (str): Título descriptivo de los datos (ej. "Madrid Centro").
+        summary (dict): Diccionario con las métricas de cada indicador.
+        Returns:
+            None
+    """
     if not summary:
         print("ℹ️ Not enough data available to calculate statistics.")
         return
@@ -63,7 +78,7 @@ def display_console_summary(title: str, summary: dict) -> None:
 
     # Obtenemos el número total de registros analizados a partir del indicador de temperatura
     total = summary["temperatura"]["total_records"]
-    print(f"\n📊 --- STATISTICS: {title.upper()} ({total} records) ---")
+    print(f"\n📊 --- METRICAS: {title.upper()} ({total} registros) ---")
 
     # Recorremos el resumen e imprimimos cada fila alineada en columnas
     for indicator, metrics in summary.items():

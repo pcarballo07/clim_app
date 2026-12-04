@@ -1,9 +1,19 @@
 # Importamos el logger centralizado para registrar cada alerta meteorológica activada
 from logger import logger
+
 def evaluate_alerts(record: dict) -> list[str]:
     """
     Evalúa un registro climático y devuelve una lista con las alertas activadas.
     Claves esperadas en 'record': 'temperatura', 'viento', 'lluvia'.
+    Alerta por calor extremo: >= 40°C (roja), >= 35°C (naranja)
+    Alerta por frío extremo: <= 0°C (azul)
+    Alerta por viento fuerte: >= 70 km/h
+    Alerta por lluvia intensa: >= 30 mm
+    Alerta por humedad extrema: >= 90% o <= 20%
+    Args:
+        record (dict): Diccionario con los datos meteorológicos de un registro.
+    Returns:
+        list[str]: Lista de alertas activadas para ese registro.    
     """
     alerts = []
 

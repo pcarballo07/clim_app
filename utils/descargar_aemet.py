@@ -10,9 +10,16 @@ import os #permite crear carpetas del sistema
 import time #sirve para trabajar con fechas
 import requests #sirve para 
 
-# Pega aquí tu API Key de AEMET OpenData
-# Generada desde https://opendata.aemet.es/centrodedescargas/altaUsuario
-API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvbWJyYXZvQGljbG91ZC5jb20iLCJqdGkiOiI4MDFlM2E3Ny0wNGI0LTQ2MWMtOGMwMy1hMmIzYTc2ODQxZDYiLCJleHAiOjE4MDQyMzA4MzYsImlzcyI6IkFFTUVUIiwiaWF0IjoxNzk1NTkwODM2LCJ1c2VySWQiOiI4MDFlM2E3Ny0wNGI0LTQ2MWMtOGMwMy1hMmIzYTc2ODQxZDYiLCJyb2xlIjoiIn0.MYrcwbDnZTFBFrCX8xJWpo7bK8ORGksA7_SjM4w8dqc"
+from dotenv import load_dotenv
+
+# Carga automáticamente las variables del archivo .env
+load_dotenv()
+
+# Lee la clave desde el entorno (devuelve None si no la encuentra)
+API_KEY = os.getenv("AEMET_API_KEY")
+
+if not API_KEY:
+    raise ValueError("❌ No se encontró AEMET_API_KEY. Revisa tu archivo .env en la raíz del proyecto.")
 
 # Indicativos (IDEMA) reales de estaciones de AEMET en la Comunidad de Madrid
 ESTACIONES_MADRID = {
