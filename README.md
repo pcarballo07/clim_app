@@ -1,30 +1,187 @@
-# clim_app
-Proyecto para desarrollar app que capta información del clima en la comunidad de Madrid y genera una base de datos
+# ClimApp Madrid · Sistema de Monitorización Climática de Resiliencia Urbana
 
+> **Proyecto I — Módulo I**: Aplicación de consola en Python para la digitalización, validación, alerta temprana y análisis histórico de datos meteorológicos urbanos del Ayuntamiento de Madrid.  
+> **Cliente / Entidad:** Departamento de Resiliencia Urbana y Smart City — Ayuntamiento de Madrid.  
+> **Integración de Datos:** Conexión e ingesta automatizada mediante la API de AEMET OpenData para la generación del dataset histórico inicial (*mock real*).
 
-## 📊 Origen y Generación de los Datos Históricos (`clima_mock.json`)
+---
 
-Para dotar a la aplicación de un histórico realista que permita consultar tendencias y validar el sistema de alertas desde el primer arranque, el archivo base `data/clima_mock.json` se ha construido a partir de **registros meteorológicos reales de un año completo** de distintas estaciones de la **Comunidad de Madrid** (Madrid Centro, Barajas, Getafe, Alcalá de Henares, Aranjuez, Colmenar Viejo y Puerto de Navacerrada).
+## 📋 Resumen del Proyecto
 
-### Proceso de extracción y transformación (ETL)
-1. **Fuente oficial:** Los datos se han extraído mediante la API pública de **AEMET OpenData** (valores climatológicos diarios).
-2. **Normalización de unidades y formatos:** Mediante el script auxiliar de generación (`descargar_aemet.py`), los datos crudos de las estaciones se han limpiado y adaptado al esquema estándar del Ayuntamiento:
-   * Conversión de cadenas numéricas con coma decimal (`"18,5"`) a valores numéricos (`float`/`int`).
-   * Transformación de la velocidad del viento de $\text{m/s}$ (unidad nativa de AEMET) a $\text{km/h}$.
-   * Estandarización de precipitaciones inapreciables (`"Ip"`) a `0.0 mm`.
-   * Filtrado de registros incompletos y garantía de unicidad por combinación `fecha` + `zona`.
+**ClimApp Madrid** es una solución informática modular proyectada para digitalizar, automatizar y auditar el registro y análisis de datos meteorológicos en los parques, huertos urbanos y estaciones manuales del Ayuntamiento de Madrid.
 
-### Estructura del dataset
-Cada entrada del fichero `data/clima_mock.json` sigue el siguiente formato JSON:
+El núcleo de la solución es su **aplicación base ejecutable por terminal (`main.py`)**, concebida como el Producto Mínimo Viable (MVP) para operarios y técnicos municipales. Se complementa con una **interfaz gráfica web en Streamlit (`app.py`)**, un motor de **validación de rangos lógicos**, un evaluador de **alertas meteorológicas de riesgo**, módulo de **estadísticas climatológicas**, capa de **persistencia en JSON**, trazabilidad completa en **logs** y una suite de **pruebas unitarias automatizadas (`pytest`)**.
 
-```json
-{
-  "fecha": "2025-07-24",
-  "zona": "Madrid Centro",
-  "temperatura": 40.8,
-  "humedad": 19,
-  "viento": 11.4,
-  "lluvia": 0.0
-}
+---
 
+## 🏛️ Arquitectura Modular y Estructura del Repositorio
 
+El proyecto sigue una arquitectura limpia desacoplada respetando la separación de responsabilidades:
+
+```text
+clim_app/
+├── main.py              # Aplicación principal de consola (MVP con interfaz interactiva en terminal)
+├── app.py              # Interfaz gráfica web interactiva (Dashboard visual con Streamlit)
+├── validations.py       # Lógica de validación de entradas, rangos físicos, fechas y duplicados
+├── alerts.py            # Motor de evaluación de reglas de alertas tempranas
+├── stats.py            # Cálculo de métricas estadísticas (medias, mínimos, máximos)
+├── store.py            # Módulo I/O para persistencia atómica y lectura segura en JSON
+├── logger.py           # Sistema centralizado de registro de eventos y trazabilidad (logs)
+├── descargar_aemet.py   # Ingesta e integración de datos desde la API AEMET OpenData
+├── test_app.py         # Suite de pruebas unitarias automatizadas con Pytest
+├── requirements.txt    # Lista de dependencias del proyecto (pytest==9.2.0, streamlit, etc.)
+├── .gitignore          # Configuración de exclusiones de Git (.venv, logs, __pycache__)
+├── dailies.md          # Bitácora metodológica Scrum (Daily meetings, roles y Sprints)
+└── data/
+    └── mock_real.json   # Dataset de mediciones alimentado vía API AEMET OpenData
+```
+
+---
+
+## 🌐 Ingesta de Datos y Generación del Mock desde API AEMET
+
+Para asegurar que la aplicación trabaje con datos reales sin depender de un archivo inicial vacío:
+
+1. **Conexión API AEMET OpenData (`descargar_aemet.py`)**: Se realizan peticiones HTTP a los endpoints oficiales de AEMET OpenData para extraer series climatológicas reales de las estaciones de la Comunidad de Madrid.
+2. **Transformación y Normalización**: Los campos recibidos de AEMET se parsean y adaptan a las claves estandarizadas del sistema municipal (`fecha`, `zona`, `temperatura`, `humedad`, `viento`, `lluvia`).
+3. **Persistencia del Mock (`data/mock_real.json`)**: El dataset procesado se almacena como archivo JSON local. La aplicación base (`main.py`) lee y actualiza este histórico sin sobrescribirlo ni perder información previa.
+
+---
+
+## 🖥️ Funcionalidades de la Aplicación Base de Consola (`main.py`)
+
+La interfaz de terminal opera mediante un menú interactivo continuo diseñado para operarios de campo:
+
+1. **Registrar Nueva Medición**:
+   - **Fecha asistida**: Muestra la fecha del día (`date.today()`) por defecto (con opción de pulsar `Enter`) o permite introducir una personalizada (`AAAA-MM-DD`).
+   - **Selección de Estación**: Menú interactivo con el catálogo oficial de estaciones de Madrid (`MADRID_STATIONS`: Centro, Barajas, Getafe, Alcalá de Henares, Aranjuez, Colmenar Viejo, Navacerrada).
+   - **Control de Duplicados**: Si existe una lectura previa para la misma fecha y zona, solicita confirmación explícita (`s/n`) para reemplazarla o mantener la existente.
+   - **Entrada Validada**: Fuerza el ingreso de datos dentro de rangos físicos reales.
+2. **Consultar por Zona Geográfica**:
+   - Muestra el historial completo de lecturas registradas para una estación seleccionada.
+3. **Consultar Estadísticas Climatológicas**:
+   - Calcula y despliega promedios, valores mínimos y máximos para temperatura, humedad, viento y lluvia, tanto a nivel **Global** como **Filtrado por estación**.
+4. **Salir**:
+   - Finalización limpia con registro en log.
+
+---
+
+## 🛡️ Validaciones de Rango y Sistema de Alertas
+
+### 1. Rangos de Validación Física (`validations.py`)
+
+Cualquier valor fuera de rango es rechazado solicitando reintento inmediato al usuario:
+
+| Indicador Meteorológico | Unidad | Rango Mínimo | Rango Máximo | Regla de Validación |
+| :--- | :---: | :---: | :---: | :--- |
+| **Fecha** | `AAAA-MM-DD` | — | — | Formato ISO estricto (`datetime.strptime`). |
+| **Temperatura** | °C | `-20.0` | `50.0` | Previene lecturas erróneas por transcripción. |
+| **Humedad Relativa** | % | `0.0` | `100.0` | Evita valores negativos o superiores al 100%. |
+| **Velocidad Viento** | km/h | `0.0` | `150.0` | Control de límites físicos reales. |
+| **Precipitación / Lluvia** | mm | `0.0` | `500.0` | Acumulado diario de lluvia. |
+
+### 2. Motor de Alertas Tempranas (`alerts.py`)
+
+Evalúa los registros e imprime avisos en pantalla guardándolos con nivel `WARNING` en `logs/clim_app.log`:
+
+- 🔴 **Alerta Roja por Calor Extremo**: Temperatura $\ge 40.0^\circ\text{C}$
+- 🟠 **Alerta Naranja por Calor**: Temperatura $\ge 35.0^\circ\text{C}$
+- 🔵 **Alerta por Frío Extremo**: Temperatura $\le 0.0^\circ\text{C}$
+- 💨 **Alerta por Viento Fuerte**: Viento $\ge 70.0\text{ km/h}$
+- 🌧️ **Alerta por Lluvia Intensa**: Precipitación $\ge 30.0\text{ mm}$
+- 💧 **Alerta por Humedad Extrema / Baja**: Humedad $\ge 90.0\%$ o $\le 20.0\%$
+
+---
+
+## 🧪 Suite de Pruebas Unitarias Automatizadas (`test_app.py`)
+
+El proyecto incorpora pruebas automáticas ejecutables mediante `pytest` que verifican los módulos fundamentales:
+
+1. **`test_humidity_validation`**: Simula entradas de humedad fuera de rango (ej. 110%) comprobando que se rechacen y valida la aceptación de lecturas correctas (55%).
+2. **`test_date_validation`**: Comprueba la validación estricta del formato `AAAA-MM-DD` y la detección de fechas inexistentes o mal formateadas.
+3. **`test_evaluate_alerts`**: Simula registros con condiciones meteorológicas extremas y verifica la correcta activación simultánea de las alertas correspondientes.
+
+Para ejecutar la suite de pruebas:
+```bash
+pytest test_app.py -v
+```
+
+---
+
+## 🔄 Metodología de Trabajo y Marco Scrum (`dailies.md`)
+
+El desarrollo ha seguido la metodología **Scrum** mediante sesiones de trabajo colaborativo en **Mob Programming**:
+
+* **Roles Asignados**:
+  * **Product Owner (PO)**: Pablo
+  * **Scrum Master (SM)**: Nayibeth
+  * **Equipo de Desarrollo**: 6 miembros en programación conjunta.
+* **Ciclos de Trabajo (Sprints)**:
+  * **Sprint 0**: Planificación de arquitectura, creación del entorno virtual (`venv`), configuración de `.gitignore` y definición de la *Definition of Done* (DoD).
+  * **Sprint 1**: Ingesta API AEMET, capa de persistencia JSON (`store.py`), validaciones (`validations.py`) y desarrollo del MVP en consola (`main.py`).
+  * **Sprint 2**: Implementación de alertas (`alerts.py`), módulo de estadísticas (`stats.py`), logging (`logger.py`), suite de tests (`test_app.py`), dashboard en Streamlit (`app.py`) y documentación final.
+* **Seguimiento Metodológico**:
+  * Registro de reuniones diarias en `dailies.md`.
+  * Mantenimiento diario del tablero Kanban y actualización manual del gráfico **Burndown** por parte de la SM.
+
+---
+
+## 📊 Matriz de Cumplimiento de Requisitos (`Proyecto_I_Módulo_I.pdf`)
+
+| Requisito del Proyecto PDF | Estado | Evidencia e Implementación |
+| :--- | :---: | :--- |
+| **Aplicación Base de Consola (MVP)** | Cumplido | Menú interactivo en terminal implementado en `main.py`. |
+| **Digitalización de Mediciones** | Cumplido | Formulario asistido para captura manual en parques y viveros. |
+| **Validación Estricta de Datos** | Cumplido | Control de rangos numéricos y manejo de `ValueError` en `validations.py`. |
+| **Control de Duplicados (Fecha + Zona)** | Cumplido | Función `is_duplicate()` con confirmación interactiva `s/n`. |
+| **Persistencia JSON sin Pérdida** | Cumplido | Escritura y lectura atómica sobre `data/mock_real.json` en `store.py`. |
+| **Generación de Mock desde API AEMET** | Cumplido | Script `descargar_aemet.py` conectado a la API de AEMET OpenData. |
+| **Sistema de Alertas Automáticas** | Cumplido | Módulo `alerts.py` con umbrales de riesgo meteorológico. |
+| **Consultas por Estación / Zona** | Cumplido | Filtrado de historial por estación en `main.py`. |
+| **Cálculo de Estadísticas Climatológicas** | Cumplido | Módulo `stats.py` con medias, mínimos y máximos (globales y por zona). |
+| **Logging y Trazabilidad** | Cumplido | Registro estructurado de eventos en `logs/clim_app.log` vía `logger.py`. |
+| **Tests Unitarios Automatizados** | Cumplido | Cobertura de validaciones y alertas en `test_app.py` con `pytest`. |
+| **Entorno Virtual y Control de Versiones** | Cumplido | Ficheros `requirements.txt` y `.gitignore` configurados. |
+| **Metodología Scrum** | Cumplido | Registro de dailies, Sprints, tablero Kanban y gráfico Burndown en `dailies.md`. |
+
+---
+
+## 🛠️ Instalación y Guía de Ejecución
+
+### 1. Clonar e Instalar Dependencias
+
+```bash
+# Crear y activar entorno virtual
+python -m venv .venv
+
+# Linux / macOS:
+source .venv/bin/activate
+
+# Windows:
+.venv\Scripts\activate
+
+# Instalar dependencias
+pip install -r requirements.txt
+```
+
+### 2. Ejecutar la Aplicación Base en Terminal (MVP)
+
+```bash
+python main.py
+```
+
+### 3. Ejecutar la Suite de Test
+
+```bash
+pytest test_app.py -v
+```
+
+### 4. (Opcional) Ejecutar la Interfaz Web (Streamlit)
+
+```bash
+streamlit run app.py
+```
+
+---
+
+*Proyecto de Software I - Módulo I · Departamento de Resiliencia Urbana, Ayuntamiento de Madrid.*

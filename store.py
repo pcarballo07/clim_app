@@ -30,3 +30,30 @@ def save_data(datos: list, path: str) -> None:
         logger.error(f"Error crítico al guardar datos en {path}: {e}", exc_info=True)
         print("❌ Error técnico al guardar los datos. Revisa logs/clim_app.log.")
 
+
+def save_or_update_record(file_path: str, new_record: dict, overwrite: bool = False) -> tuple[bool, bool, list]:
+    """Guarda un registro nuevo o actualiza uno existente si overwrite=True.
+
+    Returns:
+        tuple[bool, bool, list]: (guardado_exitoso, fue_actualizacion, lista_actualizada)
+    """
+    records = download(file_path)
+    exists = any(
+        r["fecha"] == new_record["fecha"] and r["zona"].lower() == new_record["zona"].lower()
+        for r in records
+    )
+
+    if exists and not overwrite:
+        return False, False, records
+
+    if exists and overwrite:
+        records = [
+            r for r in records
+            if not (r["fecha"] == new_record["fecha"] and r["zona"].lower() == new_record["zona"].lower())
+        ]
+
+    records.append(new_record)
+    save_data(records, file_path)
+    return True, exists, records
+
+
