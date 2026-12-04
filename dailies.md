@@ -97,49 +97,38 @@
 ---
 
 ### 📅 Día 9 | 03/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** Adolfo
-* **Tarjetas Trello:** `Tarea 10: Sistema de Logs` | `Tarea 11: Tests pytest` |`Tarea 14: Estadísticas básicas (Deseable - Pablo)` 
+* **Coder en pantalla:** Pablo / Oscar
+* **Tarjetas Trello:** `Tarea 14: Estadísticas básicas (Deseable - Pablo)` | `Tarea 15: Interfaz gráfica (Oscar)`
+* **Estado:** 🔴 **`[DESVIACIÓN]`** *En Trello seguían abiertas las tareas 10 (Logs) y 11 (Tests), pero ayer nos centramos en implementar las estadísticas completas por zona y la base de la interfaz en Streamlit.*
 * **¿Qué hicimos?**
-  * [ ] 
-* **¿Qué haremos hoy?** 
-* **¿Bloqueos?** 
+  * [x] Estadísticas completas por zona (`get_zone_stats` en `store.py` y `stats()` en `main.py`).
+  * [x] Base de la interfaz gráfica creada en Streamlit.
+* **¿Qué haremos hoy?** Ajustes visuales en Streamlit (fondos por clima y legibilidad), cierre de `README.md` y preparación del *speech* antes del puente.
+* **¿Bloqueos?** Ninguno.
 
 ---
 
-### 📅 Día 10 | 04/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
-* **Tarjetas Trello:** `Tarea 15: Interfaz gráfica (Oscar)` | `Tarea 12: Documentación README.md` | Tarea 13: Preparación speech
+### 📅 Día 10 | 04/12/2026 | Sprint 2 (01/12 – 09/12) — Cierre Técnico y Speech
+* **Coder en pantalla:** Oscar
+* **Tarjetas Trello:** `Tarea 15: Interfaz gráfica (Oscar)` | `Tarea 12: Documentación README.md` | `Tarea 13: Preparación speech`
+* **Estado:** 🔴 **`[DESVIACIÓN]`** *Adelantamos el cierre completo de documentación, Streamlit y preparación del speech hoy antes del puente festivo (5 al 8 de diciembre).*
 * **¿Qué hicimos?**
-  * [ ] 
-* **¿Qué haremos hoy?** 
-* **¿Bloqueos?** 
+  * [x] Ajustes finales de presentación en Streamlit (fondos dinámicos por estado climático y legibilidad).
+  * [x] Redacción completa de `README.md` y cierre de tarjetas técnicas (`10`, `11`, `12`, `14` y `15`).
+  * [x] Guion (*speech*) y reparto de tiempos preparados para la presentación oral.
+* **¿Qué haremos el próximo día lectivo (09/12)?** Ensayo rápido previo y presentación oral en directo ante el Ayuntamiento.
+* **¿Bloqueos?** Ninguno.
 
 ---
 
-### 📅 Día 11 | 07/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
-* **Tarjetas Trello:** `Tarea 13: Ensayo speech` | `Tarea 1_: ` | Cierre tareas rojas
-* **¿Qué hicimos?**
-  * [ ] 
-* **¿Qué haremos hoy?** 
-* **¿Bloqueos?** 
+> 🗓️ **Puente Festivo (05/12/2026 – 08/12/2026):** Días no lectivos (fin de semana + festivos nacionales). Sin actividad de desarrollo.
 
 ---
 
-### 📅 Día 12 | 08/12/2026 | Sprint 2 (01/12 – 09/12)
-* **Coder en pantalla:** [Nombre Coder]
-* **Tarjetas Trello:** 
+### 📅 Día 11 (Lectivo) | 09/12/2026 | Sprint 2 — Presentación Oral
+* **Coder en pantalla:** Equipo completo (6 coders: Nayibeth, Carmen, Oscar, Pablo, Adolfo y Kira)
+* **Tarjetas Trello:** `Tarea 13: Presentación Oral (Día 13)` *(Done ✅)*
 * **¿Qué hicimos?**
-  * [ ] 
-* **¿Qué haremos hoy?** 
-* **¿Bloqueos?** 
-
----
-
-### 📅 Día 13 | 09/12/2026 | Sprint 2 (01/12 – 09/12) — Presentación Oral
-* **Coder en pantalla:** Equipo completo (6 coders)
-* **Tarjetas Trello:** `Tarea 13: Presentación Oral (Día 13)`
-* **¿Qué hicimos?**
-  * [ ] Ensayo cronometrado y demo en vivo (prohibido programar).
-  * [ ] Exposición final ante el Ayuntamiento.
+  * [ ] Repaso rápido de arranque y demo en vivo en directo (consola + Streamlit).
+  * [ ] Exposición oral completa del proyecto ante el Ayuntamiento.
 * **¿Bloqueos?** Ninguno.
