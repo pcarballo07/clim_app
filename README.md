@@ -20,20 +20,33 @@ El proyecto sigue una arquitectura limpia desacoplada respetando la separación 
 
 ```text
 clim_app/
-├── main.py              # Aplicación principal de consola (MVP con interfaz interactiva en terminal)
-├── app.py              # Interfaz gráfica web interactiva (Dashboard visual con Streamlit)
-├── validations.py       # Lógica de validación de entradas, rangos físicos, fechas y duplicados
-├── alerts.py            # Motor de evaluación de reglas de alertas tempranas
-├── stats.py            # Cálculo de métricas estadísticas (medias, mínimos, máximos)
-├── store.py            # Módulo I/O para persistencia atómica y lectura segura en JSON
-├── logger.py           # Sistema centralizado de registro de eventos y trazabilidad (logs)
-├── descargar_aemet.py   # Ingesta e integración de datos desde la API AEMET OpenData
-├── test_app.py         # Suite de pruebas unitarias automatizadas con Pytest
-├── requirements.txt    # Lista de dependencias del proyecto (pytest==9.2.0, streamlit, etc.)
-├── .gitignore          # Configuración de exclusiones de Git (.venv, logs, __pycache__)
-├── dailies.md          # Bitácora metodológica Scrum (Daily meetings, roles y Sprints)
-└── data/
-    └── mock_real.json   # Dataset de mediciones alimentado vía API AEMET OpenData
+├── .streamlit/
+│   └── config.toml          # Configuración visual de Streamlit (tema claro y colores oficiales)
+├── assets/
+│   ├── logo.png             # Logotipo oficial de ClimApp Madrid
+│   └── styles.css           # Hoja de estilos personalizada (paleta institucional y responsive)
+├── data/
+│   └── mock_real.json       # Dataset de mediciones alimentado vía API AEMET OpenData
+├── logs/
+│   └── app.log              # Archivo de auditoría y registro de eventos del sistema
+├── tests/
+│   └── test_app.py          # Suite de pruebas unitarias automatizadas con Pytest
+├── utils/
+│   ├── basicos_git.md       # Guía rápida de comandos y flujo de trabajo Git
+│   └── descargar_aemet.py   # Ingesta e integración de datos desde la API AEMET OpenData
+├── main.py                  # Aplicación principal de consola (MVP con interfaz interactiva en terminal)
+├── app.py                   # Interfaz gráfica web interactiva (Dashboard visual con Streamlit)
+├── validations.py           # Lógica de validación de entradas, rangos físicos, fechas y duplicados
+├── alerts.py                # Motor de evaluación de reglas de alertas tempranas
+├── stats.py                 # Cálculo de métricas estadísticas (medias, mínimos, máximos)
+├── store.py                 # Módulo I/O para persistencia atómica y lectura segura en JSON
+├── logger.py                # Sistema centralizado de registro de eventos y trazabilidad (logs)
+├── requirements.txt         # Lista de dependencias del proyecto (pytest, streamlit, python-dotenv)
+├── .gitignore               # Configuración de exclusiones de Git (venv, .env, logs, __pycache__)
+├── README.md                # Documentación principal e instrucciones de instalación y uso
+├── dailies.md               # Bitácora metodológica Scrum (Daily meetings, roles y Sprints)
+└── retrospectives.md        # Retrospectivas de cierre de Sprint y mejoras continuas
+
 
 ```
 
