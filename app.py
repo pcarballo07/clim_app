@@ -4,6 +4,7 @@
 # 1. IMPORTACIÓN DE LIBRERÍAS Y MÓDULOS PROPIOS
 # ==============================================================================
 import os
+import urllib.parse
 import streamlit as st
 from datetime import date, datetime
 
@@ -21,6 +22,16 @@ CSS_PATH = "assets/styles.css"
 # ==============================================================================
 # 2. CONFIGURACIÓN DE PÁGINA Y CARGA DE ESTILOS EXTERNOS
 # ==============================================================================
+if "sidebar_state" not in st.session_state:
+    st.session_state["sidebar_state"] = "auto"
+
+st.set_page_config(
+    page_title="ClimApp Madrid · Servicio Climático",
+    page_icon="🌤️",
+    layout="centered",
+    initial_sidebar_state=st.session_state["sidebar_state"]
+)
+
 st.set_page_config(
     page_title="ClimApp Madrid · Servicio Climático",
     page_icon="🌤️",
@@ -37,6 +48,124 @@ def load_css(file_path: str) -> None:
 
 
 load_css(CSS_PATH)
+
+def actualizar_fondo_vectorial_madrid(registros: list, modo_manual: str = "Automático") -> None:
+    """Genera fondos vectoriales SVG de Madrid (Soleado, Lluvioso, Frío, Viento) 100% offline."""
+    estado = "soleado"
+
+    if modo_manual != "Automático":
+        mapa_manual = {
+            "☀️ Soleado": "soleado",
+            "🌧️ Lluvioso": "lluvioso",
+            "❄️ Frío": "frio",
+            "💨 Viento": "viento",
+        }
+        estado = mapa_manual.get(modo_manual, "soleado")
+    elif "last_weather_record" in st.session_state or registros:
+     if "last_weather_record" in st.session_state:
+         ultimo = st.session_state["last_weather_record"]
+     else:
+         fecha_reciente = max(r["fecha"] for r in registros)
+         ultimo = [r for r in registros if r["fecha"] == fecha_reciente][-1]
+
+     if ultimo.get("lluvia", 0) > 0.5:
+         estado = "lluvioso"
+     elif ultimo.get("viento", 0) >= 35:
+         estado = "viento"
+     elif ultimo.get("temperatura", 15) <= 8:
+         estado = "frio"
+
+
+    # Silueta vectorial del Skyline de Madrid (Cuatro Torres + Puerta de Alcalá + Faro)
+    skyline_madrid = (
+        '<g fill="#10375C" fill-opacity="0.22">'
+        '<rect x="120" y="130" width="28" height="190" rx="2"/>'
+        '<polygon points="160,115 188,125 188,320 160,320"/>'
+        '<rect x="200" y="140" width="26" height="180" rx="2"/>'
+        '<rect x="238" y="155" width="30" height="165" rx="2"/>'
+        '<rect x="310" y="210" width="55" height="110"/>'
+        '<circle cx="337" cy="210" r="22"/>'
+        '<rect x="380" y="230" width="70" height="90"/>'
+        '<rect x="520" y="245" width="140" height="75"/>'
+        '<rect x="535" y="230" width="110" height="15"/>'
+        '<rect x="565" y="215" width="50" height="15"/>'
+        '<path d="M542,320 V275 A10,10 0 0,1 562,275 V320 Z" fill="#F4F7FA"/>'
+        '<path d="M580,320 V270 A10,10 0 0,1 600,270 V320 Z" fill="#F4F7FA"/>'
+        '<path d="M618,320 V275 A10,10 0 0,1 638,275 V320 Z" fill="#F4F7FA"/>'
+        '<rect x="760" y="165" width="8" height="155"/>'
+        '<ellipse cx="764" cy="185" rx="22" ry="6"/>'
+        '<rect x="0" y="315" width="1000" height="25"/>'
+        '</g>'
+    )
+
+    detalles_clima = {
+        "soleado": {
+            "gradiente": "linear-gradient(160deg, #EBF5FB 0%, #F4F7FA 55%, #FEF5E7 100%)",
+            "vector_extra": (
+                '<circle cx="840" cy="75" r="45" fill="#F5B014" fill-opacity="0.28"/>'
+                '<circle cx="840" cy="75" r="65" fill="none" stroke="#F5B014" stroke-width="3" stroke-dasharray="10 12" stroke-opacity="0.30"/>'
+            ),
+        },
+        "lluvioso": {
+            "gradiente": "linear-gradient(160deg, #9CC3E4 0%, #CBDCEB 50%, #E2E8F0 100%)",
+            "vector_extra": (
+                '<g stroke="#2B8AC6" stroke-width="3" stroke-linecap="round" stroke-opacity="0.35">'
+                '<line x1="150" y1="40" x2="135" y2="85"/>'
+                '<line x1="290" y1="30" x2="275" y2="75"/>'
+                '<line x1="450" y1="50" x2="435" y2="95"/>'
+                '<line x1="620" y1="25" x2="605" y2="70"/>'
+                '<line x1="790" y1="45" x2="775" y2="90"/>'
+                '<line x1="880" y1="60" x2="865" y2="105"/>'
+                '</g>'
+            ),
+        },
+        "frio": {
+            "gradiente": "linear-gradient(160deg, #CBE4F9 0%, #EBF5FB 50%, #FFFFFF 100%)",
+            "vector_extra": (
+                '<polygon points="0,315 180,185 360,315" fill="#2B8AC6" fill-opacity="0.14"/>'
+                '<polygon points="240,315 460,165 680,315" fill="#10375C" fill-opacity="0.10"/>'
+                '<g fill="#2B8AC6" fill-opacity="0.35">'
+                '<circle cx="210" cy="70" r="5"/><circle cx="380" cy="95" r="6"/>'
+                '<circle cx="550" cy="60" r="5"/><circle cx="720" cy="85" r="6"/>'
+                '<circle cx="860" cy="55" r="5"/>'
+                '</g>'
+            ),
+        },
+        "viento": {
+            "gradiente": "linear-gradient(135deg, #C7EDE6 0%, #E2E8F0 50%, #D6EAF8 100%)",
+            "vector_extra": (
+                '<g fill="none" stroke="#2B8AC6" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.32">'
+                '<path d="M90,70 Q210,50 330,70 T550,65"/>'
+                '<path d="M260,105 Q400,85 540,105 T780,100"/>'
+                '<path d="M480,45 Q620,25 760,45 T940,40"/>'
+                '</g>'
+            ),
+        },
+    }
+
+    config = detalles_clima.get(estado, detalles_clima["soleado"])
+    ns = "http" + "://" + "www." + "w3.org/2000/svg"
+    svg_completo = (
+        f'<svg xmlns="{ns}" viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice">'
+        f"{config['vector_extra']}{skyline_madrid}</svg>"
+    )
+    svg_codificado = urllib.parse.quote(svg_completo, safe="")
+
+    st.markdown(
+        f"""
+        <style>
+        html body .stApp {{
+            background-image: url("data:image/svg+xml,{svg_codificado}"), {config['gradiente']} !important;
+            background-position: bottom center, center center !important;
+            background-repeat: no-repeat, no-repeat !important;
+            background-size: 100% auto, cover !important;
+            background-attachment: fixed !important;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # Cabecera simétrica principal
 st.markdown(
@@ -85,6 +214,7 @@ with st.sidebar:
         "📊 Estadísticas"
     ]
 
+
     # Botones nativos de ancho completo (100% uniformes en tamaño)
     for item in opciones_menu:
         es_activo = (st.session_state["menu_opcion"] == item)
@@ -95,11 +225,20 @@ with st.sidebar:
             type="secondary" if es_activo else "secondary"
         ):
             st.session_state["menu_opcion"] = item
+            st.session_state["sidebar_state"] = "collapsed"
             st.rerun()
 
+    st.divider()
+    escenario_demo = st.selectbox(
+        "🎨 Fondo climático",
+        options=["Automático", "☀️ Soleado", "🌧️ Lluvioso", "❄️ Frío", "💨 Viento"],
+        index=0,
+    )
+
+# Activa el fondo vectorial dinámico según el JSON o la selección de demo
+actualizar_fondo_vectorial_madrid(download(PATH_FILE), escenario_demo)
+
 opcion = st.session_state["menu_opcion"]
-
-
 
 # ==============================================================================
 # 4. OPCIÓN 1: FORMULARIO DE REGISTRO (CAMPOS OBLIGATORIOS Y REEMPLAZO LIMPIO)
@@ -181,6 +320,7 @@ if opcion == "📝 Registrar medición":
             )
             st.session_state["feedback_success"] = f"✅ ¡Nuevo registro guardado! Total: **{len(mock)}** registros."
             st.session_state["last_saved_record"] = new_register
+            st.session_state["last_weather_record"] = new_register
             active_alerts = evaluate_alerts(new_register)
             if active_alerts:
                 st.session_state["feedback_alerts"] = active_alerts
@@ -210,6 +350,7 @@ if opcion == "📝 Registrar medición":
                 )
                 st.session_state["feedback_success"] = f"🔄 Registro actualizado con éxito. Total: **{len(mock)}** registros."
                 st.session_state["last_saved_record"] = pendiente
+                st.session_state["last_weather_record"] = pendiente
                 active_alerts = evaluate_alerts(pendiente)
                 if active_alerts:
                     st.session_state["feedback_alerts"] = active_alerts

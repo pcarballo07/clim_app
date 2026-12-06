@@ -161,3 +161,27 @@
         flex-wrap: wrap;
     }
 }
+/* ==========================================================================
+   FONDOS VECTORIALES SVG DE MADRID (100% OFFLINE)
+   ========================================================================== */
+.stApp > header,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+.main .block-container {
+    background-color: transparent !important;
+}
+
+/* Tarjetas translúcidas para que métricas y formularios destaquen sobre el fondo */
+[data-testid="stMetric"],
+[data-testid="stForm"] {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    border-radius: 12px;
+    padding: 0.9rem;
+    border: 1px solid rgba(16, 55, 92, 0.14);
+    box-shadow: 0 2px 6px rgba(16, 55, 92, 0.06);
+}
+
+[data-testid="stSidebar"] {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-right: 1px solid #cbd5e1;
+}
