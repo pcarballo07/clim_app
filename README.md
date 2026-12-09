@@ -212,3 +212,14 @@ streamlit run app.py
 ---
 
 *Proyecto de Software I - Módulo I · Departamento de Resiliencia Urbana, Ayuntamiento de Madrid.*
+
+---
+
+## 🚀 Hoja de Ruta y Mejoras Futuras (V3.0)
+
+Para futuras iteraciones del proyecto, se han identificado las siguientes mejoras técnicas de evolución:
+
+* **Modularización avanzada:** Extraer las funciones de negocio `register()` y `search()` de `main.py` hacia módulos independientes (`register.py` y `search.py`), dejando `main.py` únicamente como controlador principal.
+* **Estandarización de idioma:** Unificar al 100 % la nomenclatura de variables, funciones y claves del repositorio en un único idioma (inglés o español), eliminando la mezcla actual.
+* **Gestión integrada:** Migrar el seguimiento Kanban directamente a **GitHub Projects** para vincular tareas y *Pull Requests* en un único entorno.
+
