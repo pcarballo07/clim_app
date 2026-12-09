@@ -18,10 +18,10 @@ El núcleo de la solución es su **aplicación base ejecutable por terminal (`ma
 
 | Recurso | Enlace directo | Descripción |
 | :--- | :--- | :--- |
-| 📊 **Presentación (PPTX)** | [Ver presentación](donde ponemos el enlace a la presentación? https://drive.google.com/file/d/1mkit5X6a5Al0n-xC9-Ol_TLKrLfCUMeW/view?usp=sharing) | Diapositivas ejecutivas de la exposición ante el Ayuntamiento. |
+| 📊 **Presentación (PPTX)** | [Ver presentación](https://drive.google.com/file/d/1mkit5X6a5Al0n-xC9-Ol_TLKrLfCUMeW/view?usp=sharing) | Diapositivas ejecutivas de la exposición ante el Ayuntamiento. |
 | 🎬 **Vídeo Demo** | [Ver demo en vídeo](https://drive.google.com/file/d/1GPS8TTs2eJHOhs4n4ZkE1N1MG6GukL1L/view?usp=sharing) | Demostración funcional en consola (`main.py`) e interfaz Streamlit. |
 | 📋 **Tablero Trello** | [Ir a Trello (Equipo 4)](https://trello.com/invite/b/6b044cd6804304d8c58b3b7a/ATTI3be2d3fe3304fe0e8914eae5b0561fe4BE801BFE/climapp) | Seguimiento Kanban, Sprints y *Definition of Done*. |
-| 📱 **Acceso rápido (QR)** | ![Código QR del proyecto](assets/qr_climapp.png) | Escanea para acceder directamente al repositorio / demo. |
+| 📱 **Acceso rápido (QR)** | <img src="assets/qr_climapp.png" width="120" alt="QR ClimApp"> | Escanea para acceder directamente al repositorio / demo. |
 
 ---
 
